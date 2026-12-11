@@ -7,7 +7,7 @@
     <img src="https://img.shields.io/badge/Violentmonkey-Uyumlu-4c1d95?style=for-the-badge&logo=tampermonkey&logoColor=white" alt="Violentmonkey Uyumlu">
     <img src="https://img.shields.io/badge/Arayüz-Material%20Design%203-0b57d0?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material Design 3">
     <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Firefox-1f2937?style=for-the-badge" alt="Tarayıcı Desteği">
-    <img src="https://img.shields.io/badge/Lisans-MIT-16a34a?style=for-the-badge" alt="MIT Lisansı">
+    <img src="https://img.shields.io/badge/Lisans-GPL%20v3.0-16a34a?style=for-the-badge" alt="GPL v3.0 Lisansı">
   </p>
   <p>
     <a href="https://hasanbkaylan.github.io/fatih-patch/">Kurulum Sitesi</a> •
@@ -61,3 +61,7 @@ fatih-patch/
 ├── logo.svg              # Fatih Patch vektörel logosu
 └── README.md             # Proje dokümantasyonu
 ```
+
+## Lisans
+
+Bu proje [GNU General Public License v3.0 (GPL-3.0)](https://www.gnu.org/licenses/gpl-3.0.html) ile açık kaynak olarak sunulmaktadır.
