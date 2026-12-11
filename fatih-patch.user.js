@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/fatih-patch
-// @version      1.6.6
+// @version      1.6.7
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -29,6 +29,7 @@
         ytCleanPlayer: true,
         ytAdSpeedup: true,
         ytShortsAuto: false,
+        ytQuality720: true,
         gImagesViewer: true,
         turboAnim: true,
         cookieMute: true,
@@ -638,6 +639,7 @@
             { key: 'ytClassMode', title: 'YouTube Ders Modu', desc: 'Ana sayfa önerileri, yan liste ve yorumlar gizlenir (Shorts sekmesi açık)' },
             { key: 'ytCleanPlayer', title: 'Ek Açıklamalar ve Sinematik Işıklandırma', desc: 'YouTube oynatıcısında bu iki ayarı otomatik kapalı tutar' },
             { key: 'ytShortsAuto', title: 'Shorts Otomatik Kaydırma', desc: 'YouTube Shorts videosu bitince otomatik olarak sonraki videoya geçer' },
+            { key: 'ytQuality720', title: 'YouTube 720p Sabit Kalite', desc: 'Eski tahtalarda kasmayı önlemek için video kalitesini otomatik 720p yapar' },
             { key: 'ytAdSpeedup', title: 'YouTube Reklam Hızlandırıcı', desc: 'Reklamları sessize alıp 16x hızlandırır ve atla butonuna basar' },
             { key: 'gImagesViewer', title: 'Google Görseller Tam Ekran Önizleyici', desc: 'Yan panel yerine yüksek kaliteli ve yakınlaştırılabilir önizleme açar' },
             { key: 'pdfViewer', title: 'Dokunmatik PDF Açıcı', desc: 'PDF linklerini akıcı kaydırmalı ve net yakınlaştırmalı açar' },
@@ -1053,41 +1055,82 @@
     function initYouTubeHelpers() {
         let wasMutedBeforeAd = false;
         let lastShortAdvance = 0;
-        let lastCleanUrl = '';
+        let lastSetupUrl = '';
 
-        function disablePlayerExtras() {
-            if (!settings.ytCleanPlayer || !location.pathname.startsWith('/watch')) return;
-            if (lastCleanUrl === location.href) return;
+        function applyPlayerSettings() {
+            if ((!settings.ytCleanPlayer && !settings.ytQuality720) || !location.pathname.startsWith('/watch')) return;
+            if (lastSetupUrl === location.href) return;
+
+            const player = document.querySelector('.html5-video-player');
+            if (player && player.classList.contains('ad-showing')) return;
 
             const gearBtn = document.querySelector('.ytp-settings-button');
             const settingsMenu = document.querySelector('.ytp-settings-menu');
             if (!gearBtn || !settingsMenu) return;
 
-            lastCleanUrl = location.href;
+            lastSetupUrl = location.href;
+
+            if (settings.ytQuality720 && player) {
+                try {
+                    const rawPlayer = player.wrappedJSObject || player;
+                    if (typeof rawPlayer.setPlaybackQualityRange === 'function') {
+                        rawPlayer.setPlaybackQualityRange('hd720', 'hd720');
+                    }
+                    if (typeof rawPlayer.setPlaybackQuality === 'function') {
+                        rawPlayer.setPlaybackQuality('hd720');
+                    }
+                } catch (err) {}
+            }
+
             const prevOpacity = settingsMenu.style.opacity;
             settingsMenu.style.opacity = '0';
             settingsMenu.style.pointerEvents = 'none';
 
-            gearBtn.click();
-            setTimeout(() => {
-                const items = Array.from(document.querySelectorAll('.ytp-panel-menu .ytp-menuitem'));
-                items.forEach(item => {
-                    const label = (item.textContent || '').toLowerCase();
-                    const checked = item.getAttribute('aria-checked') === 'true';
-                    if (checked && (/ek açıklama|annotations|sinematik|ambient/i.test(label))) {
-                        item.click();
-                    }
-                });
+            function finishMenu() {
                 if (settingsMenu.style.display !== 'none') {
                     gearBtn.click();
                 }
                 settingsMenu.style.opacity = prevOpacity;
                 settingsMenu.style.pointerEvents = '';
+            }
+
+            gearBtn.click();
+            setTimeout(() => {
+                const items = Array.from(document.querySelectorAll('.ytp-panel-menu .ytp-menuitem'));
+                if (settings.ytCleanPlayer) {
+                    items.forEach(item => {
+                        const label = (item.textContent || '').toLowerCase();
+                        const checked = item.getAttribute('aria-checked') === 'true';
+                        if (checked && (/ek açıklama|annotations|sinematik|ambient/i.test(label))) {
+                            item.click();
+                        }
+                    });
+                }
+
+                if (settings.ytQuality720) {
+                    const qualityItem = items.find(item => {
+                        const lbl = (item.querySelector('.ytp-menuitem-label')?.textContent || item.textContent || '').trim();
+                        return /^(kalite|quality)/i.test(lbl);
+                    });
+                    const currentQ = (qualityItem?.querySelector('.ytp-menuitem-content')?.textContent || '').trim();
+                    if (qualityItem && !/720p/i.test(currentQ)) {
+                        qualityItem.click();
+                        setTimeout(() => {
+                            const qItems = Array.from(document.querySelectorAll('.ytp-quality-menu .ytp-menuitem, .ytp-panel-menu .ytp-menuitem'));
+                            const target720 = qItems.find(q => /^720p(|60)/i.test((q.textContent || '').trim()))
+                                || qItems.find(q => /720p/i.test(q.textContent || ''));
+                            if (target720) target720.click();
+                            finishMenu();
+                        }, 130);
+                        return;
+                    }
+                }
+                finishMenu();
             }, 120);
         }
 
         setInterval(function () {
-            disablePlayerExtras();
+            applyPlayerSettings();
 
             if (settings.ytClassMode) {
                 const autoNext = document.querySelector('.ytp-autonext-toggle-button[aria-checked="true"]');
