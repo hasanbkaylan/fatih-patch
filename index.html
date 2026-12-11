@@ -1,307 +1,158 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fatih Patch — Akıllı Tahta Tarayıcı Paketi</title>
-  <style>
-    :root {
-      --bg: #f3f6fc;
-      --surface: #ffffff;
-      --surface-variant: #e8f0fe;
-      --primary: #1a56db;
-      --primary-hover: #1546b8;
-      --on-primary: #ffffff;
-      --tonal: #d3e3fd;
-      --on-tonal: #041e49;
-      --text: #1f1f1f;
-      --text-muted: #444746;
-      --border: #dce3ef;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 32px 20px 64px;
-    }
-    .hero {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 28px;
-      padding: 36px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      margin-bottom: 24px;
-    }
-    .hero-brand {
-      display: flex;
-      align-items: center;
-      gap: 18px;
-      flex: 1;
-      min-width: 260px;
-    }
-    .hero-logo {
-      width: 72px;
-      height: 72px;
-      border-radius: 18px;
-      flex-shrink: 0;
-      overflow: hidden;
-      box-shadow: 0 6px 16px rgba(31, 42, 55, 0.22);
-    }
-    .badge {
-      display: inline-block;
-      background: var(--tonal);
-      color: var(--on-tonal);
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 12px;
-      border-radius: 9999px;
-      margin-bottom: 6px;
-    }
-    h1 {
-      margin: 0 0 4px;
-      font-size: 28px;
-      font-weight: 600;
-      letter-spacing: -0.3px;
-    }
-    .subtitle {
-      margin: 0;
-      font-size: 15px;
-      color: var(--text-muted);
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      border-radius: 9999px;
-      padding: 14px 24px;
-      font-size: 15px;
-      font-weight: 600;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn-primary {
-      background: var(--primary);
-      color: var(--on-primary);
-      box-shadow: 0 4px 14px rgba(26, 86, 219, 0.28);
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-tonal {
-      background: var(--tonal);
-      color: var(--on-tonal);
-    }
-    .btn-tonal:hover { background: #c2d7fa; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 26px;
-      margin-bottom: 20px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-    }
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 20px;
-      font-weight: 600;
-    }
-    .steps {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 14px;
-    }
-    .step {
-      background: var(--bg);
-      border-radius: 18px;
-      padding: 18px;
-      border: 1px solid var(--border);
-    }
-    .step-num {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 10px;
-    }
-    .step h3 {
-      margin: 0 0 6px;
-      font-size: 16px;
-      font-weight: 600;
-    }
-    .step p {
-      margin: 0 0 12px;
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-    .ext-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-    }
-    .feat {
-      background: var(--bg);
-      border-radius: 16px;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-    }
-    .feat strong {
-      display: block;
-      font-size: 14px;
-      margin-bottom: 3px;
-    }
-    .feat span {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-    .tip {
-      background: var(--surface-variant);
-      border-radius: 18px;
-      padding: 16px 20px;
-      font-size: 14px;
-      color: var(--on-tonal);
-      margin-top: 14px;
-    }
-    footer {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 28px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fatih Patch — Akıllı Tahta Tarayıcı Paketi</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded&icon_names=download,fullscreen,image,picture_as_pdf,pinch,qr_code_2,settings,smart_display,volume_up&display=block" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#f9f9ff;--on:#191c20;--muted:#43474e;--c1:#f0f3fc;--c2:#e5e9f4;--pri:#1a56db;--onpri:#fff;--pc:#d9e2ff;--onpc:#001945;--ter:#ffdcc2;--onter:#2e1500;--line:#c4c6d0}
+@media(prefers-color-scheme:dark){:root{--bg:#111318;--on:#e2e2e9;--muted:#c4c6d0;--c1:#191c22;--c2:#272a31;--pri:#b1c5ff;--onpri:#002c70;--pc:#1d438f;--onpc:#dae2ff;--ter:#6a3b13;--onter:#ffdcc2;--line:#44474f}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.55 "Roboto Flex",Roboto,system-ui,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:0 20px}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:3px solid var(--pri);outline-offset:3px}
+.ms{font-family:"Material Symbols Rounded";font-size:24px;line-height:1;width:1em;overflow:hidden;white-space:nowrap;display:inline-block;flex:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;padding-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:99px;font-weight:600;transition:border-radius .2s,filter .2s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{border-radius:14px}
+.fill{background:var(--pri);color:var(--onpri)}
+.tonal{background:var(--pc);color:var(--onpc)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:var(--c1);border-radius:40px;padding:48px}
+h1{font-size:clamp(36px,5vw,60px);line-height:1.05;letter-spacing:-.02em;font-weight:800;margin:0 0 16px}
+.lead{color:var(--muted);font-size:18px;margin:0 0 28px;max-width:46ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+#ver{display:inline-block;margin-top:18px;padding:6px 14px;border-radius:8px;background:var(--ter);color:var(--onter);font-size:14px;font-weight:600}
+.board{border:10px solid #30343d;border-radius:20px;background:#1f2a37;color:#fff;aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:space-between;padding:20px}
+.lines i{display:block;height:10px;border-radius:9px;background:#ffffff2b;margin-bottom:12px}
+.bar{align-self:center;display:flex;align-items:center;gap:18px;background:#d9e2ff;color:#001945;border-radius:99px;padding:12px 20px;font-weight:700}
+h2{font-size:30px;letter-spacing:-.01em;margin:64px 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--c1);border-radius:28px;padding:24px;display:flex;flex-direction:column;align-items:flex-start}
+.card h3{margin:16px 0 6px;font-size:19px}
+.card p{margin:0 0 20px;color:var(--muted)}
+.card .actions,.card>.btn{margin-top:auto}
+.logo{width:56px;height:56px;border-radius:16px;background:#fff;padding:6px}
+.num,.ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--pc);color:var(--onpc);font-size:22px;font-weight:700}
+.ico.ms{display:grid;width:56px;font-size:28px}
+.tip{display:flex;gap:14px;align-items:center;background:var(--ter);color:var(--onter);border-radius:20px;padding:18px 22px;margin-top:12px}
+.feat{background:var(--c2)}
+.feat p{margin:0}
+footer{text-align:center;color:var(--muted);font-size:14px;padding:48px 0 32px}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:28px;border-radius:28px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <main class="container">
-    <section class="hero">
-      <div class="hero-brand">
-        <div class="hero-logo">
-          <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 1024 1024">
-            <rect width="1024" height="1024" rx="230" fill="#1F2A37"/>
-            <g transform="translate(-25 25)">
-              <g transform="translate(580 285) rotate(-5)">
-                <rect x="-260" y="-77" width="540" height="190" rx="95" fill="#000" opacity=".22"/>
-                <rect x="-270" y="-95" width="540" height="190" rx="95" fill="#EDB183"/>
-                <circle cx="-220" cy="-30" r="9" fill="#C98455"/><circle cx="-176" cy="-30" r="9" fill="#C98455"/>
-                <circle cx="-198" cy="0" r="9" fill="#C98455"/><circle cx="-220" cy="30" r="9" fill="#C98455"/>
-                <circle cx="-176" cy="30" r="9" fill="#C98455"/><circle cx="176" cy="-30" r="9" fill="#C98455"/>
-                <circle cx="220" cy="-30" r="9" fill="#C98455"/><circle cx="198" cy="0" r="9" fill="#C98455"/>
-                <circle cx="176" cy="30" r="9" fill="#C98455"/><circle cx="220" cy="30" r="9" fill="#C98455"/>
-                <rect x="-27" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/>
-              </g>
-              <g transform="translate(535 520) rotate(4)">
-                <rect x="-215" y="-77" width="450" height="190" rx="95" fill="#000" opacity=".22"/>
-                <rect x="-225" y="-95" width="450" height="190" rx="95" fill="#EDB183"/>
-                <circle cx="-175" cy="-30" r="9" fill="#C98455"/><circle cx="-131" cy="-30" r="9" fill="#C98455"/>
-                <circle cx="-153" cy="0" r="9" fill="#C98455"/><circle cx="-175" cy="30" r="9" fill="#C98455"/>
-                <circle cx="-131" cy="30" r="9" fill="#C98455"/><circle cx="131" cy="-30" r="9" fill="#C98455"/>
-                <circle cx="175" cy="-30" r="9" fill="#C98455"/><circle cx="153" cy="0" r="9" fill="#C98455"/>
-                <circle cx="131" cy="30" r="9" fill="#C98455"/><circle cx="175" cy="30" r="9" fill="#C98455"/>
-                <rect x="-32" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/>
-              </g>
-              <g transform="translate(370 500) rotate(-87)">
-                <rect x="-340" y="-77" width="700" height="190" rx="95" fill="#000" opacity=".22"/>
-                <rect x="-350" y="-95" width="700" height="190" rx="95" fill="#EDB183"/>
-                <circle cx="-300" cy="-30" r="9" fill="#C98455"/><circle cx="-256" cy="-30" r="9" fill="#C98455"/>
-                <circle cx="-278" cy="0" r="9" fill="#C98455"/><circle cx="-300" cy="30" r="9" fill="#C98455"/>
-                <circle cx="-256" cy="30" r="9" fill="#C98455"/><circle cx="256" cy="-30" r="9" fill="#C98455"/>
-                <circle cx="300" cy="-30" r="9" fill="#C98455"/><circle cx="278" cy="0" r="9" fill="#C98455"/>
-                <circle cx="256" cy="30" r="9" fill="#C98455"/><circle cx="300" cy="30" r="9" fill="#C98455"/>
-                <rect x="-172" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/>
-              </g>
-            </g>
-          </svg>
-        </div>
-        <div>
-          <span class="badge">FATİH ETKİLEŞİMLİ TAHTA</span>
-          <h1>Fatih Patch</h1>
-          <p class="subtitle">Akıllı tahtalar için dokunmatik dostu, hızlı ve sade tarayıcı paketi (v1.6.5)</p>
-        </div>
-      </div>
-      <div class="hero-actions">
-        <a href="./fatih-patch.user.js" class="btn btn-primary">Fatih Patch'i Kur / İndir</a>
-      </div>
-    </section>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="dots" fill="#C98455"><circle cy="-30" r="9"/><circle cx="44" cy="-30" r="9"/><circle cx="22" r="9"/><circle cy="30" r="9"/><circle cx="44" cy="30" r="9"/></g>
+  </defs>
+  <symbol id="logo" viewBox="0 0 1024 1024">
+    <rect width="1024" height="1024" rx="230" fill="#1F2A37"/>
+    <g transform="translate(-25 25)">
+      <g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="#EDB183"/><use href="#dots" x="-220"/><use href="#dots" x="176"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/></g>
+      <g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="#EDB183"/><use href="#dots" x="-175"/><use href="#dots" x="131"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/></g>
+      <g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="#EDB183"/><use href="#dots" x="-300"/><use href="#dots" x="256"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/></g>
+    </g>
+  </symbol>
+</svg>
 
-    <section class="card">
-      <h2>Violentmonkey ile 3 Adımda Kurulum</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <h3>Violentmonkey Eklentisini Kurun</h3>
-          <p>Tahtadaki tarayıcıya (Chrome/Edge veya Firefox) Violentmonkey eklentisini ekleyin.</p>
-          <div class="ext-row">
-            <a href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag" target="_blank" rel="noopener" class="btn btn-tonal" style="padding:10px 16px;font-size:13px;">Chrome / Edge</a>
-            <a href="https://addons.mozilla.org/firefox/addon/violentmonkey/" target="_blank" rel="noopener" class="btn btn-tonal" style="padding:10px 16px;font-size:13px;">Firefox</a>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <h3>Fatih Patch'i Yükleyin</h3>
-          <p>Yukarıdaki <strong>"Fatih Patch'i Kur / İndir"</strong> butonuna basın. Violentmonkey kurulum ekranını otomatik açacaktır; <strong>"Kurulumu onayla"</strong> deyin.</p>
-          <a href="./fatih-patch.user.js" class="btn btn-primary" style="padding:10px 18px;font-size:13px;">Betiği Şimdi Kur</a>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <h3>İlk Açılış Ayarlarını Yapın</h3>
-          <p>Herhangi bir web sayfasını açtığınızda ayar ekranı gelir. İstediğiniz özellikleri seçip <strong>Kaydet ve Başlat</strong>'a basın.</p>
-        </div>
-      </div>
-      <div class="tip">
-        <strong>İpucu:</strong> Ayarlar menüsünü sonradan açmak için alttaki kontrol çubuğundaki dişli çark (Ayarlar) simgesine art arda <strong>7 kez</strong> dokunun.
-      </div>
-    </section>
+<header class="wrap">
+  <div class="brand"><svg width="44" height="44" aria-hidden="true"><use href="#logo"/></svg>Fatih Patch</div>
+  <a class="btn tonal" href="#kurulum">Kurulum</a>
+</header>
 
-    <section class="card">
-      <h2>Önerilen Yardımcı Eklentiler</h2>
-      <p style="margin:0 0 14px;font-size:14px;color:var(--text-muted);">Eski donanımlı akıllı tahtalarda reklamları engellemek ve videoları akıcı oynatmak için bu iki eklentiyi de kurmanız önerilir:</p>
-      <div class="ext-row">
-        <a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" target="_blank" rel="noopener" class="btn btn-primary">uBlock Origin Lite Kur</a>
-        <a href="https://chromewebstore.google.com/detail/enhanced-h264ify/omkfmpieigblcllmkgbflkikinpkodlk" target="_blank" rel="noopener" class="btn btn-tonal">enhanced-h264ify Kur</a>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Akıllı tahtada rahat internet</h1>
+      <p class="lead">FATİH etkileşimli tahtaları için dokunmatik dostu, hızlı ve sade tarayıcı paketi.</p>
+      <div class="actions">
+        <a class="btn fill" href="./fatih-patch.user.js"><span class="ms" aria-hidden="true">download</span>Fatih Patch’i kur</a>
+        <a class="btn tonal" href="#ozellikler">Özellikleri gör</a>
       </div>
-    </section>
+      <span id="ver" aria-live="polite">Sürüm okunuyor…</span>
+    </div>
+    <div class="board" aria-hidden="true">
+      <div class="lines"><i style="width:55%"></i><i style="width:85%"></i><i style="width:70%"></i></div>
+      <div class="bar"><span class="ms">volume_up</span>%500<span class="ms">fullscreen</span><span class="ms">settings</span></div>
+    </div>
+  </section>
 
-    <section class="card">
-      <h2>Öne Çıkan Özellikler</h2>
-      <div class="features">
-        <div class="feat"><strong>%500 Ses Artırıcı &amp; Alt Çubuk</strong><span>Sola, ortaya ve sağa kaydırılabilir kontrol çubuğu, tam ekran ve %500 ses yükseltme.</span></div>
-        <div class="feat"><strong>YouTube Ders Modu</strong><span>Ana sayfa ve önerileri gizler, Ek Açıklama/Sinematik Işıklandırmayı kapatır, Shorts'ta Oto-Kaydır sunar.</span></div>
-        <div class="feat"><strong>Google Görseller Önizleyici</strong><span>Yan panel açmadan yüksek kaliteli tam genişlikte önizleme ve dokunmatik yakınlaştırma.</span></div>
-        <div class="feat"><strong>QR ile Dosya Paylaşımı</strong><span>WhatsApp Web açmadan telefon kamerasıyla QR okutup 6 haneli kodla tahtaya dosya gönderme.</span></div>
-        <div class="feat"><strong>Dokunmatik PDF Açıcı</strong><span>PDF bağlantılarını akıcı kaydırmalı, yakınlaştırmalı ve tam ekran uyumlu açar.</span></div>
-        <div class="feat"><strong>Kalıcı % Zoom Engeli</strong><span>İki parmak geçici yakınlaştırmayı korurken tarayıcı düzenini bozan kalıcı yakınlaştırmayı önler.</span></div>
+  <h2 id="kurulum">3 adımda kurulum</h2>
+  <div class="grid">
+    <article class="card">
+      <img class="logo" alt="Violentmonkey logosu" onerror="this.hidden=true" src="https://lh3.googleusercontent.com/wAjIhsb6UfVOYybA5DQBgKZ5dFx45Glf44OywmAkgcGKwaChRPpABYZq4cjlfNdt8kvxUHhIDbjgk8NTLpHl0i-EKA=s128">
+      <h3>1. Violentmonkey’i ekleyin</h3>
+      <p>Tahtadaki tarayıcınıza uygun olanı seçin.</p>
+      <div class="actions">
+        <a class="btn tonal" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag">Chrome / Edge</a>
+        <a class="btn tonal" target="_blank" rel="noopener" href="https://addons.mozilla.org/firefox/addon/violentmonkey/">Firefox</a>
       </div>
-    </section>
+    </article>
+    <article class="card">
+      <svg width="56" height="56" aria-hidden="true"><use href="#logo"/></svg>
+      <h3>2. Fatih Patch’i yükleyin</h3>
+      <p>Açılan Violentmonkey ekranında “Kurulumu onayla”ya basın.</p>
+      <a class="btn fill" href="./fatih-patch.user.js">Betiği kur</a>
+    </article>
+    <article class="card">
+      <span class="ico ms" aria-hidden="true">settings</span>
+      <h3>3. Ayarları seçin</h3>
+      <p>Herhangi bir web sayfasını açın, istediğiniz özellikleri işaretleyip “Kaydet ve Başlat”a basın.</p>
+    </article>
+  </div>
+  <div class="tip"><span class="ms" aria-hidden="true">settings</span><span>Ayarları sonradan açmak için alt çubuktaki dişli simgesine art arda <strong>7 kez</strong> dokunun.</span></div>
 
-    <footer>Fatih Patch • Açık Kaynak Akıllı Tahta Tarayıcı Paketi</footer>
-  </main>
+  <h2>Önerilen eklentiler</h2>
+  <div class="grid">
+    <article class="card">
+      <img class="logo" alt="uBlock Origin Lite logosu" onerror="this.hidden=true" src="https://lh3.googleusercontent.com/lsanoOfx5N_t-7gh5Qg9FGIirVEjdCqalZXyLZYRd5d7Fydm83FQhu4Oq0JmlRyMtyF_LfwuQQZyKRTHs6emnFirsA=s128">
+      <h3>uBlock Origin Lite</h3>
+      <p>Reklamları engeller, eski donanımda sayfaları hafifletir.</p>
+      <a class="btn fill" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh">Chrome’a ekle</a>
+    </article>
+    <article class="card">
+      <img class="logo" alt="enhanced-h264ify logosu" onerror="this.hidden=true" src="https://lh3.googleusercontent.com/urHx_WE3RkKLbGO_Sut3KJWShazrly3G-nJpT5QNGrUC7YxAxv24jXaQFPzBljhunWkRN9RMyUWXxhz0p7BxikhRW1Q=s128">
+      <h3>enhanced-h264ify</h3>
+      <p>YouTube’u H.264 ile oynatarak videoları akıcılaştırır.</p>
+      <a class="btn tonal" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/enhanced-h264ify/omkfmpieigblcllmkgbflkikinpkodlk">Chrome’a ekle</a>
+    </article>
+  </div>
+
+  <h2 id="ozellikler">Özellikler</h2>
+  <div class="grid">
+    <article class="card feat"><span class="ico ms" aria-hidden="true">volume_up</span><h3>%500 ses ve alt çubuk</h3><p>Sola, ortaya, sağa kaydırılabilen kontrol çubuğu, tam ekran ve ses yükseltme.</p></article>
+    <article class="card feat"><span class="ico ms" aria-hidden="true">smart_display</span><h3>YouTube ders modu</h3><p>Ana sayfa ve önerileri gizler, ek açıklama ile sinematik ışıklandırmayı kapatır, Shorts’ta otomatik kaydırır.</p></article>
+    <article class="card feat"><span class="ico ms" aria-hidden="true">image</span><h3>Görsel önizleyici</h3><p>Google Görseller’de yan panelsiz, tam genişlikte önizleme ve dokunmatik yakınlaştırma.</p></article>
+    <article class="card feat"><span class="ico ms" aria-hidden="true">qr_code_2</span><h3>QR ile dosya paylaşımı</h3><p>WhatsApp Web açmadan, telefonla QR okutup 6 haneli kodla tahtaya dosya gönderin.</p></article>
+    <article class="card feat"><span class="ico ms" aria-hidden="true">picture_as_pdf</span><h3>Dokunmatik PDF açıcı</h3><p>Akıcı kaydırma, yakınlaştırma ve tam ekran uyumu.</p></article>
+    <article class="card feat"><span class="ico ms" aria-hidden="true">pinch</span><h3>Kalıcı zoom engeli</h3><p>İki parmakla geçici yakınlaştırma çalışır, düzeni bozan kalıcı yakınlaştırma engellenir.</p></article>
+  </div>
+</main>
+
+<footer>Fatih Patch, açık kaynak akıllı tahta tarayıcı paketi</footer>
+
+<script>
+(async () => {
+  const el = document.getElementById('ver');
+  try {
+    const res = await fetch('./fatih-patch.user.js', { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const m = (await res.text()).match(/^\s*\/\/\s*@version\s+(\S+)/m);
+    if (!m) throw new Error('@version yok');
+    el.textContent = 'Güncel sürüm: v' + m[1];
+  } catch (e) {
+    el.hidden = true;
+    console.warn('Sürüm okunamadı:', e);
+  }
+})();
+</script>
 </body>
 </html>
