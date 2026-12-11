@@ -3,7 +3,7 @@
   <h1>Fatih Patch</h1>
   <p><strong>FATİH Etkileşimli Tahtalar için Material Design 3 tasarımlı, dokunmatik dostu tarayıcı paketi</strong></p>
   <p>
-    <img src="https://img.shields.io/badge/Sürüm-v1.6.6-1a56db?style=for-the-badge" alt="Sürüm v1.6.7">
+    <img src="https://img.shields.io/badge/Sürüm-v1.6.7-1a56db?style=for-the-badge" alt="Sürüm v1.6.7">
     <img src="https://img.shields.io/badge/Violentmonkey-Uyumlu-4c1d95?style=for-the-badge&logo=tampermonkey&logoColor=white" alt="Violentmonkey Uyumlu">
     <img src="https://img.shields.io/badge/Arayüz-Material%20Design%203-0b57d0?style=for-the-badge&logo=materialdesign&logoColor=white" alt="Material Design 3">
     <img src="https://img.shields.io/badge/Platform-Chrome%20%7C%20Edge%20%7C%20Firefox-1f2937?style=for-the-badge" alt="Tarayıcı Desteği">
