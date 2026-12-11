@@ -1,0 +1,56 @@
+name: Hata Bildirimi
+description: Fatih Patch kullanırken karşılaştığınız bir hatayı bildirin
+title: "[Hata]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sorunu hızlıca çözebilmemiz için lütfen aşağıdaki bilgileri doldurun.
+  - type: dropdown
+    id: os
+    attributes:
+      label: İşletim Sistemi
+      options:
+        - Pardus ETAP
+        - Windows 10 / 11
+        - Linux (Diğer)
+        - Diğer
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Tarayıcı ve Eklenti
+      options:
+        - Google Chrome + Violentmonkey
+        - Microsoft Edge + Violentmonkey
+        - Mozilla Firefox + Violentmonkey
+        - Tampermonkey (Chrome / Edge / Firefox)
+        - Diğer
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Betik Sürümü
+      placeholder: "Örn: 1.6.7"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Sorunun Açıklaması
+      description: Ne olmasını bekliyordunuz ve gerçekte ne oldu? Hangi sitede yaşandı?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Tekrarlama Adımları
+      placeholder: |
+        1. Şu siteye git: ...
+        2. Şu butona dokun: ...
+        3. Hata oluşuyor.
+    validations:
+      required: false
