@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/fatih-patch
-// @version      1.6.5
+// @version      1.6.6
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -847,19 +847,92 @@
             }, { passive: false });
 
             let downOnStage = false;
+            let lastTapTime = 0;
+            const activePointers = new Map();
+            let pinchStartDist = 0;
+            let pinchStartScale = 1;
+            let pinchStartTx = 0;
+            let pinchStartTy = 0;
+            let pinchMidX = 0;
+            let pinchMidY = 0;
+
             stage.addEventListener('pointerdown', function (e) {
-                if (e.target === stage) {
-                    downOnStage = true;
-                    e.preventDefault();
-                    e.stopPropagation();
-                    return;
+                e.preventDefault();
+                e.stopPropagation();
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                if (activePointers.size === 1) {
+                    downOnStage = (e.target === stage);
+                    if (!downOnStage) {
+                        dragging = true;
+                        startX = e.clientX - tx;
+                        startY = e.clientY - ty;
+                        stage.style.cursor = 'grabbing';
+                    }
+                } else if (activePointers.size === 2) {
+                    downOnStage = false;
+                    dragging = false;
+                    imgEl.style.transition = 'none';
+                    const pts = Array.from(activePointers.values());
+                    pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                    pinchStartScale = scale;
+                    pinchStartTx = tx;
+                    pinchStartTy = ty;
+                    const rect = stage.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    pinchMidX = (pts[0].x + pts[1].x) / 2 - cx;
+                    pinchMidY = (pts[0].y + pts[1].y) / 2 - cy;
                 }
-                downOnStage = false;
-                dragging = true;
-                startX = e.clientX - tx;
-                startY = e.clientY - ty;
-                stage.style.cursor = 'grabbing';
             });
+
+            stage.addEventListener('pointermove', function (e) {
+                if (!activePointers.has(e.pointerId)) return;
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                    const newScale = Math.max(0.5, Math.min(6, pinchStartScale * (dist / pinchStartDist)));
+                    const rect = stage.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    const curMidX = (pts[0].x + pts[1].x) / 2 - cx;
+                    const curMidY = (pts[0].y + pts[1].y) / 2 - cy;
+                    const ratio = newScale / pinchStartScale;
+                    scale = newScale;
+                    if (scale <= 1) {
+                        tx = 0;
+                        ty = 0;
+                    } else {
+                        tx = curMidX - (pinchMidX - pinchStartTx) * ratio;
+                        ty = curMidY - (pinchMidY - pinchStartTy) * ratio;
+                    }
+                    applyTransform();
+                } else if (activePointers.size === 1 && dragging && scale > 1) {
+                    imgEl.style.transition = 'none';
+                    tx = e.clientX - startX;
+                    ty = e.clientY - startY;
+                    applyTransform();
+                }
+            });
+
+            function onPointerEnd(e) {
+                activePointers.delete(e.pointerId);
+                if (activePointers.size === 1) {
+                    const rem = Array.from(activePointers.values())[0];
+                    dragging = true;
+                    startX = rem.x - tx;
+                    startY = rem.y - ty;
+                } else if (activePointers.size === 0) {
+                    dragging = false;
+                    stage.style.cursor = 'grab';
+                    imgEl.style.transition = 'transform 0.08s ease-out';
+                }
+            }
+            stage.addEventListener('pointerup', onPointerEnd);
+            stage.addEventListener('pointercancel', onPointerEnd);
+
             stage.addEventListener('click', function (e) {
                 if (e.target === stage && downOnStage) {
                     downOnStage = false;
@@ -867,16 +940,21 @@
                     e.stopPropagation();
                     e.stopImmediatePropagation();
                     closeBox();
+                    return;
+                }
+                if (e.target === imgEl) {
+                    const now = Date.now();
+                    if (now - lastTapTime < 280) {
+                        lastTapTime = 0;
+                        scale = scale > 1.2 ? 1 : 2.2;
+                        tx = 0;
+                        ty = 0;
+                        applyTransform();
+                    } else {
+                        lastTapTime = now;
+                    }
                 }
             });
-            stage.addEventListener('pointermove', function (e) {
-                if (!dragging || scale <= 1) return;
-                tx = e.clientX - startX;
-                ty = e.clientY - startY;
-                applyTransform();
-            });
-            stage.addEventListener('pointerup', () => { dragging = false; stage.style.cursor = 'grab'; });
-            stage.addEventListener('pointercancel', () => { dragging = false; stage.style.cursor = 'grab'; });
 
             function tryLoadHighRes(url) {
                 if (!url || swappedToHighRes) return;
