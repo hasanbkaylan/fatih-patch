@@ -11,7 +11,7 @@
   </p>
   <p>
     <a href="https://hasanbkaylan.github.io/fatih-patch/">Kurulum Sitesi</a> •
-    <a href="./fatih-patch.user.js">Betiği Doğrudan Kur</a> •
+    <a href="https://raw.githubusercontent.com/hasanbkaylan/fatih-patch/main/fatih-patch.user.js">Betiği Doğrudan Kur</a> •
     <a href="#kurulum">Kurulum Rehberi</a> •
     <a href="#özellikler">Özellikler</a>
   </p>
@@ -56,10 +56,19 @@ Eski donanımlı tahtalarda en yüksek akıcılık için kurulum ekranındaki te
 
 ```text
 fatih-patch/
-├── fatih-patch.user.js   # Ana Violentmonkey / Tampermonkey kullanıcı betiği
-├── index.html            # GitHub Pages kurulum ve indirme sayfası
-├── logo.svg              # Fatih Patch vektörel logosu
-└── README.md             # Proje dokümantasyonu
+├── .github/
+│   └── ISSUE_TEMPLATE/
+│       └── bug_report.yml  # Hata bildirimi şablonu
+├── .gitignore              # Git yoksayma kuralları
+├── .prettierrc             # Prettier kod biçimlendirme ayarları
+├── CHANGELOG.md            # Sürüm değişiklik günlüğü
+├── LICENSE                 # GPL-3.0 açık kaynak lisansı
+├── README.md               # Proje dokümantasyonu
+├── eslint.config.mjs       # ESLint kod denetim yapılandırması
+├── fatih-patch.user.js     # Ana Violentmonkey / Tampermonkey kullanıcı betiği
+├── index.html              # GitHub Pages kurulum ve indirme sayfası
+├── logo.svg                # Fatih Patch vektörel logosu
+└── package.json            # Geliştirici araçları (ESLint / Prettier)
 ```
 
 ## Lisans

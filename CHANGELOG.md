@@ -1,0 +1,18 @@
+# Değişiklik Günlüğü (Changelog)
+
+Bu dosyada **Fatih Patch** projesindeki önemli değişiklikler sürümlere göre belgelenmektedir.
+
+## [1.6.7] - 2026-12-11
+
+### İyileştirmeler ve Düzeltmeler
+- `README.md` içindeki sürüm rozeti `v1.6.7` ile eşitlendi ve doğrudan kurulum bağlantısı `raw.githubusercontent.com` adresine yönlendirildi.
+- `fatih-patch.user.js` içindeki `@namespace` alanı depo adresiyle (`https://github.com/hasanbkaylan/fatih-patch`) güncellendi.
+- Geliştirme araçları (`eslint.config.mjs`, `.prettierrc`, `package.json`), `.gitignore` ve GitHub hata bildirimi şablonu (`.github/ISSUE_TEMPLATE/bug_report.yml`) eklendi.
+
+### Mevcut Paket Özellikleri
+- Kaydırılabilir Material Design 3 alt kontrol çubuğu ve %500 ses artırıcı
+- YouTube Ders Modu, Temiz Oynatıcı, reklam hızlandırıcı ve isteğe bağlı Shorts Oto Kaydırıcı
+- İki parmakla kıstırma ve çift dokunma destekli Google Görseller tam ekran önizleyici
+- QR kodlu dosya paylaşımı (SpeedyShare sadeleştirmesi)
+- Dokunmatik uyumlu Material Design 3 PDF açıcı
+- Kalıcı `%` yakınlaştırma engeli, çerez susturucu, animasyon kapatıcı ve sayfa koruma kalkanı

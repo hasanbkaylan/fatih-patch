@@ -1,0 +1,16 @@
+{
+  "name": "fatih-patch",
+  "version": "1.6.7",
+  "description": "FATİH Etkileşimli Tahtalar için Material Design 3 tasarımlı, dokunmatik dostu tarayıcı paketi",
+  "private": true,
+  "scripts": {
+    "lint": "eslint fatih-patch.user.js",
+    "format": "prettier --write fatih-patch.user.js index.html README.md",
+    "format:check": "prettier --check fatih-patch.user.js index.html README.md"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "prettier": "^3.0.0"
+  },
+  "license": "GPL-3.0"
+}

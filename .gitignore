@@ -1,0 +1,18 @@
+# Bağımlılıklar
+node_modules/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editör / IDE klasörleri
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Günlük ve geçici dosyalar
+*.log
+npm-debug.log*
+.cache/
