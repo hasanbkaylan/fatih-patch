@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fatih Patch — Akıllı Tahta Tarayıcı Paketi</title>
+  <style>
+    :root {
+      --bg: #f3f6fc;
+      --surface: #ffffff;
+      --surface-variant: #e8f0fe;
+      --primary: #1a56db;
+      --primary-hover: #1546b8;
+      --on-primary: #ffffff;
+      --tonal: #d3e3fd;
+      --on-tonal: #041e49;
+      --text: #1f1f1f;
+      --text-muted: #444746;
+      --border: #dce3ef;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 36px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      margin-bottom: 24px;
+    }
+    .hero-brand {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+      min-width: 260px;
+    }
+    .hero-logo {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(31, 42, 55, 0.22);
+    }
+    .badge {
+      display: inline-block;
+      background: var(--tonal);
+      color: var(--on-tonal);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      margin: 0 0 4px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+    .subtitle {
+      margin: 0;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 9999px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 4px 14px rgba(26, 86, 219, 0.28);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-tonal {
+      background: var(--tonal);
+      color: var(--on-tonal);
+    }
+    .btn-tonal:hover { background: #c2d7fa; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .step {
+      background: var(--bg);
+      border-radius: 18px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .step h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .step p {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .ext-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .feat {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+    .feat strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 3px;
+    }
+    .feat span {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .tip {
+      background: var(--surface-variant);
+      border-radius: 18px;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: var(--on-tonal);
+      margin-top: 14px;
+    }
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 28px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <div class="hero-brand">
+        <div class="hero-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 1024 1024">
+            <rect width="1024" height="1024" rx="230" fill="#1F2A37"/>
+            <g transform="translate(-25 25)">
+              <g transform="translate(580 285) rotate(-5)">
+                <rect x="-260" y="-77" width="540" height="190" rx="95" fill="#000" opacity=".22"/>
+                <rect x="-270" y="-95" width="540" height="190" rx="95" fill="#EDB183"/>
+                <circle cx="-220" cy="-30" r="9" fill="#C98455"/><circle cx="-176" cy="-30" r="9" fill="#C98455"/>
+                <circle cx="-198" cy="0" r="9" fill="#C98455"/><circle cx="-220" cy="30" r="9" fill="#C98455"/>
+                <circle cx="-176" cy="30" r="9" fill="#C98455"/><circle cx="176" cy="-30" r="9" fill="#C98455"/>
+                <circle cx="220" cy="-30" r="9" fill="#C98455"/><circle cx="198" cy="0" r="9" fill="#C98455"/>
+                <circle cx="176" cy="30" r="9" fill="#C98455"/><circle cx="220" cy="30" r="9" fill="#C98455"/>
+                <rect x="-27" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/>
+              </g>
+              <g transform="translate(535 520) rotate(4)">
+                <rect x="-215" y="-77" width="450" height="190" rx="95" fill="#000" opacity=".22"/>
+                <rect x="-225" y="-95" width="450" height="190" rx="95" fill="#EDB183"/>
+                <circle cx="-175" cy="-30" r="9" fill="#C98455"/><circle cx="-131" cy="-30" r="9" fill="#C98455"/>
+                <circle cx="-153" cy="0" r="9" fill="#C98455"/><circle cx="-175" cy="30" r="9" fill="#C98455"/>
+                <circle cx="-131" cy="30" r="9" fill="#C98455"/><circle cx="131" cy="-30" r="9" fill="#C98455"/>
+                <circle cx="175" cy="-30" r="9" fill="#C98455"/><circle cx="153" cy="0" r="9" fill="#C98455"/>
+                <circle cx="131" cy="30" r="9" fill="#C98455"/><circle cx="175" cy="30" r="9" fill="#C98455"/>
+                <rect x="-32" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/>
+              </g>
+              <g transform="translate(370 500) rotate(-87)">
+                <rect x="-340" y="-77" width="700" height="190" rx="95" fill="#000" opacity=".22"/>
+                <rect x="-350" y="-95" width="700" height="190" rx="95" fill="#EDB183"/>
+                <circle cx="-300" cy="-30" r="9" fill="#C98455"/><circle cx="-256" cy="-30" r="9" fill="#C98455"/>
+                <circle cx="-278" cy="0" r="9" fill="#C98455"/><circle cx="-300" cy="30" r="9" fill="#C98455"/>
+                <circle cx="-256" cy="30" r="9" fill="#C98455"/><circle cx="256" cy="-30" r="9" fill="#C98455"/>
+                <circle cx="300" cy="-30" r="9" fill="#C98455"/><circle cx="278" cy="0" r="9" fill="#C98455"/>
+                <circle cx="256" cy="30" r="9" fill="#C98455"/><circle cx="300" cy="30" r="9" fill="#C98455"/>
+                <rect x="-172" y="-72" width="144" height="144" rx="26" fill="#FBE3CB"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <span class="badge">FATİH ETKİLEŞİMLİ TAHTA</span>
+          <h1>Fatih Patch</h1>
+          <p class="subtitle">Akıllı tahtalar için dokunmatik dostu, hızlı ve sade tarayıcı paketi (v1.6.5)</p>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a href="./fatih-patch.user.js" class="btn btn-primary">Fatih Patch'i Kur / İndir</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Violentmonkey ile 3 Adımda Kurulum</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Violentmonkey Eklentisini Kurun</h3>
+          <p>Tahtadaki tarayıcıya (Chrome/Edge veya Firefox) Violentmonkey eklentisini ekleyin.</p>
+          <div class="ext-row">
+            <a href="https://chromewebstore.google.com/detail/violentmonkey/jinjaccalgkegednnccohejagnlnfdag" target="_blank" rel="noopener" class="btn btn-tonal" style="padding:10px 16px;font-size:13px;">Chrome / Edge</a>
+            <a href="https://addons.mozilla.org/firefox/addon/violentmonkey/" target="_blank" rel="noopener" class="btn btn-tonal" style="padding:10px 16px;font-size:13px;">Firefox</a>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Fatih Patch'i Yükleyin</h3>
+          <p>Yukarıdaki <strong>"Fatih Patch'i Kur / İndir"</strong> butonuna basın. Violentmonkey kurulum ekranını otomatik açacaktır; <strong>"Kurulumu onayla"</strong> deyin.</p>
+          <a href="./fatih-patch.user.js" class="btn btn-primary" style="padding:10px 18px;font-size:13px;">Betiği Şimdi Kur</a>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>İlk Açılış Ayarlarını Yapın</h3>
+          <p>Herhangi bir web sayfasını açtığınızda ayar ekranı gelir. İstediğiniz özellikleri seçip <strong>Kaydet ve Başlat</strong>'a basın.</p>
+        </div>
+      </div>
+      <div class="tip">
+        <strong>İpucu:</strong> Ayarlar menüsünü sonradan açmak için alttaki kontrol çubuğundaki dişli çark (Ayarlar) simgesine art arda <strong>7 kez</strong> dokunun.
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Önerilen Yardımcı Eklentiler</h2>
+      <p style="margin:0 0 14px;font-size:14px;color:var(--text-muted);">Eski donanımlı akıllı tahtalarda reklamları engellemek ve videoları akıcı oynatmak için bu iki eklentiyi de kurmanız önerilir:</p>
+      <div class="ext-row">
+        <a href="https://chromewebstore.google.com/detail/ublock-origin-lite/ddkjiahejlhfcafbddmgiahcphecmpfh" target="_blank" rel="noopener" class="btn btn-primary">uBlock Origin Lite Kur</a>
+        <a href="https://chromewebstore.google.com/detail/enhanced-h264ify/omkfmpieigblcllmkgbflkikinpkodlk" target="_blank" rel="noopener" class="btn btn-tonal">enhanced-h264ify Kur</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Öne Çıkan Özellikler</h2>
+      <div class="features">
+        <div class="feat"><strong>%500 Ses Artırıcı &amp; Alt Çubuk</strong><span>Sola, ortaya ve sağa kaydırılabilir kontrol çubuğu, tam ekran ve %500 ses yükseltme.</span></div>
+        <div class="feat"><strong>YouTube Ders Modu</strong><span>Ana sayfa ve önerileri gizler, Ek Açıklama/Sinematik Işıklandırmayı kapatır, Shorts'ta Oto-Kaydır sunar.</span></div>
+        <div class="feat"><strong>Google Görseller Önizleyici</strong><span>Yan panel açmadan yüksek kaliteli tam genişlikte önizleme ve dokunmatik yakınlaştırma.</span></div>
+        <div class="feat"><strong>QR ile Dosya Paylaşımı</strong><span>WhatsApp Web açmadan telefon kamerasıyla QR okutup 6 haneli kodla tahtaya dosya gönderme.</span></div>
+        <div class="feat"><strong>Dokunmatik PDF Açıcı</strong><span>PDF bağlantılarını akıcı kaydırmalı, yakınlaştırmalı ve tam ekran uyumlu açar.</span></div>
+        <div class="feat"><strong>Kalıcı % Zoom Engeli</strong><span>İki parmak geçici yakınlaştırmayı korurken tarayıcı düzenini bozan kalıcı yakınlaştırmayı önler.</span></div>
+      </div>
+    </section>
+
+    <footer>Fatih Patch • Açık Kaynak Akıllı Tahta Tarayıcı Paketi</footer>
+  </main>
+</body>
+</html>
