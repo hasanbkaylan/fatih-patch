@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.9.1
+// @version      1.10.0
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -1375,6 +1375,7 @@
     function openBook(book) {
         book.used = Date.now();
         idb('books', 'readwrite', s => s.put(book)).catch(() => {});
+        goFullscreen();
         book.file.arrayBuffer().then(buf => {
             openTouchPdfViewer({ data: new Uint8Array(buf), id: book.source, book: book.id });
         });
@@ -1382,6 +1383,17 @@
 
     const PDF_CSS = `
         #fp-shelf { position:fixed; inset:0; z-index:2147483645; overflow:auto; background:#0f1218; color:#e8eaf0; }
+        #fp-shelf, #fp-shelf *, #fp-pdf-overlay, #fp-pdf-overlay * { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+        #fp-shelf img, #fp-pdf-overlay img { pointer-events:none; -webkit-user-drag:none; }
+        #fp-shelf input, #fp-pdf-overlay input { -webkit-user-select:text; user-select:text; }
+        #fp-shelf .fps-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+        #fp-shelf .fps-full { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border:1px solid #2b3140; border-radius:16px; background:#181c25; color:#fff; cursor:pointer; }
+        #fp-dialog { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.6); }
+        #fp-dialog .fpd-box { width:min(440px,100%); padding:28px; border-radius:28px; background:#262b35; color:#fff; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+        #fp-dialog p { margin:0 0 24px; font-size:21px; line-height:1.4; color:#fff; }
+        #fp-dialog .fpd-row { display:flex; gap:12px; }
+        #fp-dialog button { flex:1; min-height:56px; border:0; border-radius:18px; background:#3a4356; color:#fff; font-size:17px; font-weight:600; cursor:pointer; }
+        #fp-dialog button.fpd-ok { background:#c5362e; }
         #fp-shelf .fps-wrap { max-width:1280px; margin:0 auto; padding:32px 24px 64px; }
         #fp-shelf .fps-head { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin-bottom:28px; }
         #fp-shelf h2 { margin:0; font-size:30px; font-weight:700; color:#fff; }
@@ -1402,7 +1414,7 @@
         #fp-pdf-overlay .fpv-group { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:5px; border-radius:20px; background:#262b35; }
         #fp-pdf-overlay .fpv-group button:not([data-color]) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; height:64px; padding:0 8px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:12px; font-weight:600; cursor:pointer; }
         #fp-pdf-overlay .fpv-group button.on { background:#7aa2ff; color:#0b1020; }
-        #fp-pdf-overlay [data-color] { width:36px; height:36px; margin:4px; border:3px solid #262b35; border-radius:50%; cursor:pointer; }
+        #fp-pdf-overlay [data-color] { width:36px; height:36px; margin:4px; border:2px solid #fff; border-radius:50%; cursor:pointer; }
         #fp-pdf-overlay [data-color].on { box-shadow:0 0 0 3px #7aa2ff; }
         #fp-pdf-overlay [data-el="page"] { width:60px; height:40px; border:1px solid #3a4356; border-radius:12px; background:#1a1d24; color:#fff; text-align:center; font-size:16px; }
         #fp-pdf-overlay [data-el="cover"] { position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:#1a1d24; }
@@ -1413,6 +1425,45 @@
         pdfCssAdded = true;
     }
 
+    // Tarayıcının küçük uyarısı yerine büyük, anlaşılır pencere
+    function fpDialog(message, okText, cancelText) {
+        addPdfCss();
+        return new Promise(done => {
+            const back = document.createElement('div');
+            back.id = 'fp-dialog';
+            back.setAttribute('data-fp-ui', '1');
+            const box = document.createElement('div');
+            box.className = 'fpd-box';
+            box.setAttribute('role', 'alertdialog');
+            const text = document.createElement('p');
+            text.textContent = message;
+            const row = document.createElement('div');
+            row.className = 'fpd-row';
+            const button = (label, value, cls) => {
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.textContent = label;
+                el.className = cls;
+                el.onclick = () => {
+                    back.remove();
+                    done(value);
+                };
+                row.appendChild(el);
+            };
+            if (cancelText) button(cancelText, false, '');
+            button(okText, true, 'fpd-ok');
+            box.append(text, row);
+            back.appendChild(box);
+            document.body.appendChild(back);
+        });
+    }
+
+    function goFullscreen() {
+        if (document.fullscreenElement) return;
+        const request = document.documentElement.requestFullscreen();
+        if (request) request.catch(() => {});
+    }
+
     async function showShelf() {
         addPdfCss();
         document.title = 'PDF Rafı';
@@ -1421,6 +1472,7 @@
             shelf = document.createElement('div');
             shelf.id = 'fp-shelf';
             shelf.setAttribute('data-fp-ui', '1');
+            shelf.addEventListener('contextmenu', e => e.preventDefault());
             document.body.appendChild(shelf);
         }
         let books = [];
@@ -1444,7 +1496,15 @@
         const search = el('input', 'fps-search');
         search.type = 'search';
         search.placeholder = 'Rafta ara…';
-        head.append(titles, search);
+        const full = el('button', 'fps-full');
+        full.type = 'button';
+        full.title = 'Tam Ekran';
+        full.setAttribute('aria-label', 'Tam Ekran');
+        full.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+        full.onclick = () => document.fullscreenElement ? document.exitFullscreen() : goFullscreen();
+        const actions = el('div', 'fps-actions');
+        actions.append(search, full);
+        head.append(titles, actions);
         const grid = el('div', 'fps-grid');
         wrap.append(head, grid);
         shelf.appendChild(wrap);
@@ -1479,7 +1539,7 @@
                 x.type = 'button';
                 x.setAttribute('aria-label', 'Raftan kaldır');
                 x.onclick = async () => {
-                    if (!confirm(name + ' raftan kaldırılsın mı?')) return;
+                    if (!await fpDialog(name + ' raftan kaldırılsın mı?', 'Kaldır', 'Vazgeç')) return;
                     await remove();
                     showShelf();
                 };
@@ -1517,7 +1577,7 @@
                 if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
                 showShelf();
             } catch (err) {
-                alert('PDF rafa kaydedilemedi (depolama dolu olabilir). Yine de açılacak.');
+                await fpDialog('PDF rafa kaydedilemedi (depolama dolu olabilir). Yine de açılacak.', 'Tamam');
             }
             openBook(book);
         };
@@ -1819,6 +1879,12 @@
         `;
         document.body.appendChild(overlay);
 
+        // Dosya seçiminden sonra tarayıcı izin vermezse ilk dokunuşta tam ekrana geçilir
+        goFullscreen();
+        overlay.addEventListener('pointerup', e => {
+            if (!e.target.closest('[data-act="close"],[data-act="open"]')) goFullscreen();
+        }, { once: true });
+
         const q = sel => overlay.querySelector(sel);
         const stage = q('[data-el="stage"]');
         const wrap = q('[data-el="pages"]');
@@ -1832,8 +1898,10 @@
         const pointers = new Map();
         let stroke = null, pinch = null, observer = null, saveTimer = null;
 
-        overlay.fpClose = function (force) {
-            if (!force && history.length && !confirm('Çizimler silinecek. Kapatılsın mı?')) return false;
+        const wasFullscreen = !!document.fullscreenElement;
+        overlay.addEventListener('contextmenu', e => e.preventDefault());
+
+        function shutdown(force) {
             closed = true;
             if (doc) {
                 savePdfPage(key, current);
@@ -1844,7 +1912,15 @@
             pages.forEach(pg => pg.url && URL.revokeObjectURL(pg.url));
             if (observer) observer.disconnect();
             overlay.remove();
-            if (!force && document.getElementById('fp-shelf')) showShelf();
+            const onShelf = document.getElementById('fp-shelf');
+            if (!force && onShelf) showShelf();
+            else if (!force && !wasFullscreen && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        }
+
+        // force: sormadan kapat
+        overlay.fpClose = async function (force) {
+            if (!force && history.length && !await fpDialog('Çizimleriniz silinecek. Kapatılsın mı?', 'Sil ve Kapat', 'Vazgeç')) return false;
+            if (!closed) shutdown(force);
             return true;
         };
 
@@ -2231,7 +2307,7 @@
             paintButtons();
 
             if (d.act === 'close') overlay.fpClose();
-            if (d.act === 'open' && overlay.fpClose()) openShelf();
+            if (d.act === 'open') overlay.fpClose().then(ok => ok && openShelf());
             if (d.act === 'prev') goTo(current - 1);
             if (d.act === 'next') goTo(current + 1);
             if (d.act === 'in') zoomTo(scale + 0.25);
