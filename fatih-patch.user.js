@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.10.3
+// @version      1.10.4
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -67,7 +67,7 @@
     // 2. SAYFADAN ÇIKMA KORUMASI
     // -------------------------------------------------------------------------
     let bypassExitGuard = false;
-    if (settings.exitGuard && !host.includes('speedyshare.app')) {
+    if (settings.exitGuard && !onReceiveSite()) {
         window.addEventListener('beforeunload', function (e) {
             if (bypassExitGuard) return;
             e.preventDefault();
@@ -331,13 +331,7 @@
         `;
     }
 
-    if (settings.waHelper && host.includes('speedyshare.app')) {
-        earlyCss += `
-            footer, nav, header {
-                display: none !important;
-            }
-        `;
-    }
+
 
     GM_addStyle(earlyCss);
 
@@ -376,8 +370,8 @@
             initWhatsAppHelper();
         }
 
-        if (settings.waHelper && host.includes('speedyshare.app')) {
-            initSpeedyShareCleaner();
+        if (settings.pdfViewer && onReceiveSite()) {
+            initReceiveSitePdfAutoOpen();
         }
 
         if (settings.pdfViewer) {
@@ -501,6 +495,10 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
                 <span id="fp-vol-btn-lbl">%100</span>
             </button>
+            ${settings.waHelper ? `<button id="fp-transfer-btn" class="fp-dock-btn" title="Telefondan Dosya Al" aria-label="Dosya Al">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11h8V3H3v8zm2-6h4v4H5V5zm8-2v8h8V3h-8zm6 6h-4V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v4zm13-2h-2v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
+                <span>Dosya Al</span>
+            </button>` : ''}
             ${settings.pdfViewer ? `<button id="fp-pdf-open-btn" class="fp-dock-btn" title="PDF Rafı" aria-label="PDF Rafı">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
             </button>` : ''}
@@ -583,6 +581,11 @@
             chip.onclick = () => updateBoostUi(chip.getAttribute('data-boost'));
         });
 
+        const transferBtn = document.getElementById('fp-transfer-btn');
+        if (transferBtn) transferBtn.onclick = () => {
+            if (onReceiveSite()) return;
+            window.open(RECEIVE_URL, '_blank');
+        };
         const pdfOpenBtn = document.getElementById('fp-pdf-open-btn');
         if (pdfOpenBtn) pdfOpenBtn.onclick = openShelf;
 
@@ -652,7 +655,7 @@
             { key: 'gImagesViewer', title: 'Google Görseller Tam Ekran Önizleyici', desc: 'Yan panel yerine yüksek kaliteli ve yakınlaştırılabilir önizleme açar' },
             { key: 'pdfViewer', title: 'Dokunmatik PDF Açıcı', desc: 'PDF linklerini akıcı kaydırmalı ve net yakınlaştırmalı açar' },
             { key: 'pdfAutoFullscreen', title: 'PDF Açılınca Tam Ekran', desc: 'PDF açıldığında otomatik olarak tam ekrana geçer' },
-            { key: 'waHelper', title: 'QR Kodlu Dosya Paylaşımı (SpeedyShare)', desc: 'WhatsApp Web yerine sadeleştirilmiş dosya alma ekranı sunar' },
+            { key: 'waHelper', title: 'QR Kodlu Dosya Aktarımı', desc: 'WhatsApp Web yerine doğrudan tahtaya güvenli dosya alma ekranı sunar' },
             { key: 'turboAnim', title: 'Animasyon Kapatıcı', desc: 'Eski akıllı tahtalarda sayfa geçişlerini hızlandırır' },
             { key: 'cookieMute', title: 'Çerez Kutusu Susturucu', desc: 'Ekranı kaplayan çerez onay pencerelerini gizler' },
             { key: 'exitGuard', title: 'Sayfadan Çıkma Koruması', desc: 'Yanlışlıkla sekme veya sayfa kapatmayı önler' },
@@ -1199,8 +1202,14 @@
     }
 
     // -------------------------------------------------------------------------
-    // WHATSAPP WEB -> MATERIAL DESIGN 3 DOSYA PAYLAŞIM KARTI
+    // DOSYA AKTARIMI (al.html / aktar.html) & WHATSAPP WEB YARDIMCISI
     // -------------------------------------------------------------------------
+    const RECEIVE_URL = 'https://hasanbkaylan.github.io/fatih-patch/al.html';
+
+    function onReceiveSite() {
+        return location.hostname === 'hasanbkaylan.github.io' && location.pathname === '/fatih-patch/al.html';
+    }
+
     function initWhatsAppHelper() {
         const card = document.createElement('div');
         card.id = 'fp-wa-helper';
@@ -1213,7 +1222,7 @@
             padding: 20px;
         `;
 
-        const qrSvg = createQrSvg('https://speedyshare.app', 5);
+        const qrSvg = createQrSvg(RECEIVE_URL, 4);
 
         card.innerHTML = `
             <div style="background:#fefbff;color:#1f1f1f;max-width:660px;width:100%;border-radius:28px;padding:32px;box-shadow:0 24px 48px rgba(0,0,0,0.28);text-align:center;">
@@ -1222,7 +1231,7 @@
                 </div>
                 <h2 style="margin:0 0 8px;font-size:26px;font-weight:500;color:#1f1f1f;">WhatsApp Açmadan Dosya Gönderin</h2>
                 <p style="margin:0 0 24px;font-size:16px;color:#444746;">
-                    PDF veya başka dosyanızı bu QR kod ile tahtaya gönderebilirsiniz.
+                    Tahtada dosya alma ekranını açın; telefonda çıkan QR kodu okutarak PDF ve dosyalarınızı doğrudan aktarın.
                 </p>
 
                 <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:24px;background:#f3f6fc;border-radius:20px;padding:24px;margin-bottom:24px;">
@@ -1230,14 +1239,14 @@
                         ${qrSvg}
                     </div>
                     <div style="flex:1;min-width:220px;text-align:left;font-size:15px;color:#1f1f1f;line-height:1.65;">
-                        <div style="margin-bottom:10px;"><strong>1.</strong> Telefon kamerasıyla QR kodu okutun ve dosyanızı seçin.</div>
-                        <div><strong>2.</strong> Telefonda çıkan <strong>6 haneli kodu</strong> aşağıdaki ekrana girin.</div>
+                        <div style="margin-bottom:10px;"><strong>1.</strong> Aşağıdaki düğmeden <strong>Dosya Alma Ekranını</strong> açın.</div>
+                        <div><strong>2.</strong> Ekrandaki QR kodu telefon kamerasıyla okutup dosyanızı seçin; PDF’ler otomatik açılır.</div>
                     </div>
                 </div>
 
                 <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                    <a href="https://speedyshare.app/join" class="fp-m3-btn-filled" style="flex:2;min-width:240px;padding:16px 24px;font-size:16px;">
-                        6 Haneli Kodu Gir ve Dosyayı Al
+                    <a href="${RECEIVE_URL}" class="fp-m3-btn-filled" style="flex:2;min-width:240px;padding:16px 24px;font-size:16px;">
+                        Dosya Alma Ekranını Aç
                     </a>
                     <button id="fp-wa-dismiss" class="fp-m3-btn-tonal" style="flex:1;min-width:150px;padding:16px 20px;">
                         WhatsApp'ı Aç
@@ -1250,76 +1259,51 @@
         document.getElementById('fp-wa-dismiss').onclick = () => card.remove();
     }
 
-    // -------------------------------------------------------------------------
-    // SPEEDYSHARE SADELEŞTİRME: KOD GİRİLİNCE SADECE GELEN DOSYALAR GÖRÜNÜR
-    // -------------------------------------------------------------------------
-    function initSpeedyShareCleaner() {
-        const headerCard = document.createElement('div');
-        headerCard.id = 'fp-ss-bar';
-        headerCard.setAttribute('data-fp-ui', '1');
-        headerCard.style.cssText = `
-            width: 100%; background: #f3f6fc; border-bottom: 1px solid #d3e3fd;
-            padding: 16px 24px; display: flex; flex-wrap: wrap;
-            align-items: center; justify-content: center; gap: 20px;
-        `;
+    function initReceiveSitePdfAutoOpen() {
+        const openedBlobUrls = new Set();
 
-        const qrSvg = createQrSvg('https://speedyshare.app', 3);
-
-        headerCard.innerHTML = `
-            <div style="background:#ffffff;padding:8px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,0.08);flex-shrink:0;">
-                ${qrSvg}
-            </div>
-            <div style="max-width:560px;">
-                <div style="font-size:18px;font-weight:600;color:#1e40af;margin-bottom:4px;">
-                    PDF veya başka dosyanızı bu QR kod ile tahtaya gönderebilirsiniz
-                </div>
-                <div style="font-size:14px;color:#334155;line-height:1.5;">
-                    1. Telefon kamerasıyla QR kodu okutup dosyayı seçin. 2. Telefonda çıkan 6 haneli kodu girin; gelen dosyalar hemen aşağıda listelenecektir.
-                </div>
-            </div>
-        `;
-
-        document.body.insertBefore(headerCard, document.body.firstChild);
-
-        function cleanSpeedyShareDom() {
-            const allBlocks = document.querySelectorAll('section, article, div, button, a');
-            let isReceivingSession = false;
-
-            allBlocks.forEach(el => {
-                if (el.closest('[data-fp-ui]')) return;
-                const txt = (el.textContent || '').trim();
-
-                if (/^Got your files\?/i.test(txt) && txt.length < 180) {
-                    isReceivingSession = true;
-                    el.classList.add('fp-ss-hidden');
-                }
-                if (/^Step 2:\s*Share Your QR Code/i.test(txt) && txt.length < 400) {
-                    isReceivingSession = true;
-                    el.classList.add('fp-ss-hidden');
-                }
-                if (/^(About Speedy Share|Popular ways to use SpeedyShare|FAQs|Fast, simple, and private)/i.test(txt) && el.tagName !== 'BODY' && el.tagName !== 'MAIN') {
-                    el.classList.add('fp-ss-hidden');
-                }
-                if (/^Help us/i.test(txt) && txt.length < 40) {
-                    el.classList.add('fp-ss-hidden');
-                }
-            });
-
-            if (isReceivingSession) {
-                document.querySelectorAll('h1, h2, h3, p, div').forEach(el => {
-                    if (el.closest('[data-fp-ui]')) return;
-                    const txt = (el.textContent || '').trim();
-                    if (/^(Step 1:\s*Upload Your Files|Select the files you want to share|Up to 2GB per file\.|Drag & drop to Upload here)/i.test(txt) && txt.length < 160) {
-                        el.classList.add('fp-ss-hidden');
-                    }
-                });
-            }
+        async function openReceivedPdf(blobUrl, filename) {
+            try {
+                const res = await fetch(blobUrl);
+                const blob = await res.blob();
+                const cleanName = (filename || 'gelen-dosya.pdf').replace(/\.pdf$/i, '');
+                const source = 'file:' + (filename || 'gelen-dosya.pdf') + ':' + blob.size;
+                const book = { id: pdfKey(source), source: source, name: cleanName, file: blob, used: Date.now() };
+                try {
+                    await idb('books', 'readwrite', s => s.put(book));
+                    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+                } catch (err) { /* depolama doluysa yine de aç */ }
+                const buf = await blob.arrayBuffer();
+                autoFullscreen();
+                openTouchPdfViewer({ data: new Uint8Array(buf), id: book.source, book: book.id });
+            } catch (err) { /* yoksay */ }
         }
 
-        cleanSpeedyShareDom();
-        const ssObserver = new MutationObserver(cleanSpeedyShareDom);
-        ssObserver.observe(document.body, { childList: true, subtree: true });
-        setInterval(cleanSpeedyShareDom, 1000);
+        // al.html dosya geldiğinde triggerDownload ile <a download="*.pdf" href="blob:..."> tıklar
+        document.addEventListener('click', function (e) {
+            const a = e.target.closest('a[download][href^="blob:"]');
+            if (!a || a.closest('[data-fp-ui]')) return;
+            const name = a.getAttribute('download') || '';
+            if (!/\.pdf$/i.test(name)) return;
+            if (openedBlobUrls.has(a.href)) return;
+            openedBlobUrls.add(a.href);
+            openReceivedPdf(a.href, name);
+        }, true);
+
+        // "Dosyayı Ekranda Aç" düğmesine basıldığında da PDF ise kendi PDF açıcımızda aç
+        const openScreenBtn = document.getElementById('openScreenBtn');
+        if (openScreenBtn) {
+            openScreenBtn.addEventListener('click', function (e) {
+                const nameEl = document.getElementById('fileName');
+                const name = (nameEl && nameEl.textContent || '').trim();
+                const lastUrl = Array.from(openedBlobUrls).pop();
+                if (/\.pdf$/i.test(name) && lastUrl) {
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                    openReceivedPdf(lastUrl, name);
+                }
+            }, true);
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -2230,6 +2214,9 @@
             const el = e.target.closest('button');
             if (!el) return;
             const d = el.dataset;
+            if (spotMode === 'select' && d.act !== 'spot') {
+                clearSpot();
+            }
             if (d.tool) tool = d.tool;
             if (d.color) {
                 color = d.color;
@@ -2282,6 +2269,12 @@
             spotBtn.classList.remove('on');
         }
 
+        function preventTouchScroll(e) {
+            if (spotMode === 'select') e.preventDefault();
+        }
+        spotLayer.addEventListener('touchstart', preventTouchScroll, { passive: false });
+        spotLayer.addEventListener('touchmove', preventTouchScroll, { passive: false });
+
         function startSpotSelect() {
             spotMode = 'select';
             spotBtn.classList.add('on');
@@ -2294,7 +2287,7 @@
 
             const hint = document.createElement('div');
             hint.id = 'fp-spot-hint';
-            hint.textContent = 'Vurgulanacak alanı seçin';
+            hint.textContent = 'Vurgulanacak alanı seçin (iptal için dokunun)';
             const rectEl = document.createElement('div');
             rectEl.id = 'fp-spot-rect';
             rectEl.style.display = 'none';
@@ -2322,6 +2315,8 @@
 
             spotLayer.onpointerdown = function (e) {
                 if (spotMode !== 'select' || dragId !== null) return;
+                e.preventDefault();
+                e.stopPropagation();
                 dragId = e.pointerId;
                 try { spotLayer.setPointerCapture(dragId); } catch (err) {}
                 [sx, sy] = boxCoords(e);
@@ -2333,17 +2328,21 @@
 
             spotLayer.onpointermove = function (e) {
                 if (spotMode !== 'select' || e.pointerId !== dragId) return;
+                e.preventDefault();
+                e.stopPropagation();
                 [cx, cy] = boxCoords(e);
                 drawRect();
             };
 
             function finishSelect(e) {
                 if (spotMode !== 'select' || e.pointerId !== dragId) return;
+                e.preventDefault();
+                e.stopPropagation();
                 dragId = null;
                 [cx, cy] = boxCoords(e);
                 const box = drawRect();
                 if (box.w < 24 || box.h < 24) {
-                    rectEl.style.display = 'none';
+                    clearSpot();
                     return;
                 }
                 activateSpot(box);
@@ -2360,6 +2359,9 @@
             spotLayer.style.pointerEvents = 'none';
             spotLayer.style.cursor = '';
             spotLayer.style.background = 'transparent';
+            // Vurgu seçilince doğrudan kalemle yazmaya geç (ekran kaymasını önler)
+            tool = 'pen';
+            paintButtons();
 
             const frame = document.createElement('div');
             frame.id = 'fp-spot-frame';
