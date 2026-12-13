@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.10.2
+// @version      1.10.3
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -1415,6 +1415,14 @@
         #fp-pdf-overlay .fpv-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:8px; }
         #fp-pdf-overlay .fpv-top { padding:8px 84px; }
         #fp-pdf-overlay .fpv-full { position:absolute; top:12px; right:12px; display:flex; align-items:center; justify-content:center; width:64px; height:64px; border:0; border-radius:18px; background:#262b35; color:#e8eaf0; cursor:pointer; }
+        #fp-pdf-overlay .fpv-spot { position:absolute; top:12px; left:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:64px; height:64px; padding:0 8px; border:0; border-radius:18px; background:#262b35; color:#e8eaf0; font-size:12px; font-weight:600; cursor:pointer; }
+        #fp-pdf-overlay .fpv-spot.on { background:#7aa2ff; color:#0b1020; }
+        #fp-pdf-overlay [data-el="stage-wrap"] { position:relative; flex:1; display:flex; min-height:0; overflow:hidden; }
+        #fp-spot-layer { position:absolute; inset:0; z-index:5; overflow:hidden; display:none; }
+        #fp-spot-rect { position:absolute; border:2px dashed #7aa2ff; background:rgba(122,162,255,0.14); border-radius:6px; pointer-events:none; }
+        #fp-spot-frame { position:absolute; box-shadow:0 0 0 100vmax #ffffff; border:2px solid #1a56db; border-radius:6px; pointer-events:none; }
+        #fp-spot-close { position:absolute; width:36px; height:36px; border-radius:50%; border:2px solid #ffffff; background:#1f1f1f; color:#ffffff; font-size:18px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; box-shadow:0 3px 10px rgba(0,0,0,0.35); }
+        #fp-spot-hint { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:#1f1f1f; color:#ffffff; font-size:13px; font-weight:600; padding:8px 16px; border-radius:9999px; pointer-events:none; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
         #fp-pdf-overlay .fpv-group { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:5px; border-radius:20px; background:#262b35; }
         #fp-pdf-overlay .fpv-group button:not([data-color]) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; height:64px; padding:0 8px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:12px; font-weight:600; cursor:pointer; }
         #fp-pdf-overlay .fpv-group button.on { background:#7aa2ff; color:#0b1020; }
@@ -1734,108 +1742,6 @@
         return error(shape) < 0.06 ? shape : null;
     }
 
-    const WAIT_TEXTS = [
-        "Çayınız bitmeden hazır olacak ☕",
-        "Az kaldı…",
-        "Bugün ayrı bir şıksınız hocam, ama biraz beklemeniz lazım.",
-        "Bu karizmaya ekstra maaş verilmeli.",
-        "Sayfalar sıraya girdi, yoklama alıyoruz.",
-        "Hocam siz bir nefes alın, gerisi bizde.",
-        "Bu ders zili beklemekten kısa sürecek.",
-        "Tahta düşünüyor… o da öğreniyor.",
-        "Sayfalar ütüleniyor, kırışık sayfa istemeyiz.",
-        "Hocam bu sabır her insanda yok.",
-        "Arka sıradakiler de görsün diye hazırlanıyoruz.",
-        "PDF biraz nazlı, ikna ediyoruz.",
-        "Hocam gülümseyin, yükleme hızlanmıyor ama ortam güzelleşiyor.",
-        "Sayfalar teneffüsten yeni döndü, toplanıyorlar.",
-        "Bir yudum çay daha alabilirsiniz.",
-        "Hocam siz anlatırken zaten kimse ekrana bakmıyor… şaka şaka.",
-        "Bu PDF’i hazırlayan da emek vermiş, biraz saygı.",
-        "Sınıfın en sabırlı kişisi ödülü size gidiyor.",
-        "Sayfaları tek tek sayıyoruz, kaytaran yok.",
-        "Hocam ceketiniz bugün ayrı yakışmış.",
-        "Tahta: “Elimden geleni yapıyorum elimi de istiyorlar.”",
-        "Yükleniyor… ödev gibi, ama bu bitecek.",
-        "Kim demiş beklemek sıkıcı diye? Yazıları okuyun işte.",
-        "Sayfalar kapıda, içeri almayı bekliyoruz.",
-        "Hocam ses tonunuz bile bu PDF’i etkiledi.",
-        "Bu arada tahtayı sevdiğinizi biliyoruz.",
-        "Az sabır, çok ders.",
-        "Sayfalar saç tarıyor, hazır olunca gelecekler.",
-        "Hocam siz gelince tahta heyecanlandı.",
-        "İyi dersler dilemek için güzel bir an.",
-        "Yoklamayı şimdi alırsanız zaman tam yeter.",
-        "“Hocam ne zaman açılacak?” diyene bu yazıyı gösterin.",
-        "Sayfalar hizaya geçiyor. Rahat! Hazır ol!",
-        "Bu bekleme süresi sözlüye dahil değildir.",
-        "Hocam bugün enerjiniz yerinde, tahtanınki biraz düşük.",
-        "Küçük bir mola, büyük bir ders.",
-        "Harfler yerlerine oturuyor.",
-        "Virgüller son kez kontrol ediliyor.",
-        "Noktalama işaretleri geç kaldı, birazdan burada.",
-        "Hocam bu kadar karizma tahtayı yavaşlatıyor olabilir.",
-        "Sınıfta sessizlik olursa daha hızlı… olmaz ama güzel olur.",
-        "Matematik sayfaları biraz ağırdan alıyor, malum.",
-        "Grafikler çiziliyor, cetvelsiz olmuyor.",
-        "Resimler poz veriyor.",
-        "Tablolar satır satır diziliyor.",
-        "Sayfaların ayakkabıları bağlanıyor.",
-        "Hocam tahta size güveniyor, siz de ona güvenin.",
-        "Beklerken omuzlarınızı bir gevşetin.",
-        "Derin bir nefes alın… verin… hâlâ buradayız.",
-        "Bir bardak su içmek için ideal zaman.",
-        "Gözlerinizi uzağa dinlendirin, sonra ders.",
-        "Hocam öğrencileriniz şanslı.",
-        "Tahta bile sizin dersinizi merak ediyor.",
-        "Son sayfalar arka sırada oturuyor, çağırıyoruz.",
-        "PDF: “Beş dakika daha anne.”",
-        "Yavaş ama emin adımlarla.",
-        "Acele işe tahta karışır.",
-        "Sabrın sonu ders.",
-        "Damlaya damlaya PDF olur.",
-        "İşleyen tahta ışıldar.",
-        "Bir sayfa bir sayfadır.",
-        "İpucu: İki parmakla yakınlaştırabilirsiniz.",
-        "İpucu: Kaldığınız sayfa hatırlanır.",
-        "İpucu: Yanlış çizim mi? “Geri Al” yanınızda.",
-        "İpucu: Akıllı Şekil açıkken yuvarlak çizin, düzelsin.",
-        "İpucu: Akıllı Şekil ile cetvelsiz düz çizgi çizilir.",
-        "İpucu: Akıllı Şekil üçgen ve dikdörtgeni de tanır.",
-        "İpucu: Fosforlu kalem yazının üstünü kapatmaz.",
-        "İpucu: Silgi dokunduğunuz çizginin tamamını siler.",
-        "İpucu: Sayfa numarasını yazıp doğrudan atlayın.",
-        "İpucu: “Sığdır” sayfayı ekran genişliğine getirir.",
-        "İpucu: Gezin modunda tek parmakla kaydırın.",
-        "İpucu: Renge dokununca kalem hemen seçilir.",
-        "İpucu: İşiniz bitince PDF’i raftan kaldırabilirsiniz.",
-        "İpucu: Raftaki kitaplar ikinci açılışta daha hızlıdır.",
-        "İpucu: Sabırsızsanız “Beklemeden Aç” düğmesi burada.",
-        "Bilgi: Çizimler kapatınca silinir.",
-        "Bilgi: Asıl PDF dosyanız değiştirilmez.",
-        "Bilgi: Işık, Güneş’ten Dünya’ya yaklaşık 8 dakikada gelir.",
-        "Bilgi: Ahtapotların üç kalbi vardır.",
-        "Bilgi: Venüs’te bir gün, bir yıldan uzundur.",
-        "Bilgi: Yetişkin bir insanda 206 kemik bulunur.",
-        "Bilgi: Su, deniz seviyesinde 100 °C’de kaynar.",
-        "Bilgi: Güneş Sistemi’nin en büyük gezegeni Jüpiter’dir.",
-        "Bilgi: Arılar dans ederek yiyeceğin yerini anlatır.",
-        "Bilgi: Bal, iyi saklanırsa çok uzun süre bozulmaz.",
-        "Bilgi: Ses boşlukta yayılmaz.",
-        "Bilgi: Elmas karbondan oluşur.",
-        "Bilgi: DNA’nın yapısı 1953’te açıklandı.",
-        "Bilgi: Harf Devrimi 1928’de yapıldı.",
-        "Bilgi: Türkiye Cumhuriyeti 1923’te ilan edildi.",
-        "Bilgi: Üçgenin iç açıları toplamı 180 derecedir.",
-        "Bilgi: 2, tek çift asal sayıdır.",
-        "Bilgi: Pi sayısının basamakları hiç bitmez.",
-        "Bilgi: Balinalar balık değil, memelidir.",
-        "Bilgi: Işık yılı zaman değil, uzaklık birimidir.",
-        "Neredeyse oldu, gerçekten.",
-        "Bu yazıların hepsini okuduysanız PDF de sizi okuyor.",
-        "Hazırlanın hocam, sahne birazdan sizin."
-    ];
-
     // source: bağlantı adresi (metin) veya { data, id } (bilgisayardan seçilen dosya)
     function openTouchPdfViewer(source) {
         const url = typeof source === 'string' ? source : null;
@@ -1863,7 +1769,8 @@
             erase: '<path d="M8 20l-5-5L14 4l7 7-9 9zM8 10l7 7M12 20h9"/>',
             smart: '<circle cx="7" cy="7" r="4"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M17 3l4 8h-8zM3 14h7v7H3z"/>',
             undo: '<path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3"/>',
-            clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
+            clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+            spot: '<rect x="3" y="3" width="18" height="18" rx="3" stroke-dasharray="4 2"/><rect x="7" y="7" width="10" height="10" rx="1.5"/>'
         };
         const b = (attr, text) => {
             const name = (attr.match(/data-(?:act|tool)="(\w+)"/) || [])[1];
@@ -1875,14 +1782,18 @@
         const group = html => `<div class="fpv-group">${html}</div>`;
 
         overlay.innerHTML = `
+            <button type="button" class="fpv-spot" data-act="spot" title="Ekranın bir bölümünü vurgula" aria-label="Vurgula"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS.spot}</svg><span>Vurgula</span></button>
             <button type="button" class="fpv-full" data-act="full" title="Tam Ekran" aria-label="Tam Ekran">${FULL_ICON}</button>
             <div class="fpv-bar fpv-top">
                 ${group(b('data-act="close"', 'Kapat') + b('data-act="open"', 'Raf'))}
                 ${group(b('data-act="prev"', 'Önceki') + '<input data-el="page" type="number" min="1" value="1"><span data-el="total">/ …</span>' + b('data-act="next"', 'Sonraki'))}
                 ${group(b('data-act="out"', 'Küçült') + '<span data-el="zoom" style="min-width:52px;text-align:center;"></span>' + b('data-act="in"', 'Büyüt') + b('data-act="fit"', 'Sığdır'))}
             </div>
-            <div data-el="stage" style="flex:1;overflow:auto;touch-action:none;user-select:none;">
-                <div data-el="pages" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;width:max-content;min-width:100%;box-sizing:border-box;"></div>
+            <div data-el="stage-wrap">
+                <div data-el="stage" style="flex:1;overflow:auto;touch-action:none;user-select:none;">
+                    <div data-el="pages" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;width:max-content;min-width:100%;box-sizing:border-box;"></div>
+                </div>
+                <div id="fp-spot-layer"></div>
             </div>
             <div class="fpv-bar">
                 ${group(b('data-tool="pan"', 'Gezin') + b('data-tool="pen"', 'Kalem') + b('data-tool="mark"', 'Fosforlu') + b('data-tool="erase"', 'Silgi') + b('data-act="smart"', 'Akıllı Şekil'))}
@@ -1903,10 +1814,14 @@
         const stage = q('[data-el="stage"]');
         const wrap = q('[data-el="pages"]');
         const pageInput = q('[data-el="page"]');
+        const spotLayer = q('#fp-spot-layer');
+        const spotBtn = q('[data-act="spot"]');
 
         let doc = null, scale = 1.2, current = 1, closed = false;
         let tool = 'pan', color = '#d32f2f', size = 4, smart = false;
-        const pages = [];       // { box, img, ink, pdf, strokes, url, near }
+        let spotMode = 'off'; // 'off' | 'select' | 'active'
+        const KEEP_BEFORE = 6, KEEP_AFTER = 8; // Ekrana yakın toplam ~15 sayfa
+        const pages = [];       // { box, img, ink, pdf, num, w, h, strokes, url, near, loading, failed }
         let busy = false, renderTimer = null;
         const history = [];     // geri alma işlemleri
         const pointers = new Map();
@@ -2001,94 +1916,98 @@
             await idb('books', 'readwrite', st => st.put(book)).catch(() => {});
         }
 
-        // Düzleştirme: sayfa bir kez resme (JPEG) çevrilir; kaydırma ve yakınlaştırmada yeniden çizilmez
-        async function flatten(pg) {
-            const id = source.book ? [source.book, pages.indexOf(pg)] : null;
-            let blob = id ? await idb('pages', 'readonly', st => st.get(id)).catch(() => null) : null;
-            if (!blob) {
-                const base = pg.pdf.getViewport({ scale: 1 });
-                const viewport = pg.pdf.getViewport({ scale: 1100 / Math.max(base.width, base.height) });
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.floor(viewport.width);
-                canvas.height = Math.floor(viewport.height);
-                await pg.pdf.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
-                blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.7));
-                if (id && blob) {
-                    await idb('pages', 'readwrite', st => st.put(blob, id)).catch(() => {});
-                    if (id[1] === 0) await saveThumb(source.book, canvas);
-                }
-                canvas.width = canvas.height = 0;
+        function windowRange() {
+            if (!pages.length) return [0, -1];
+            const total = KEEP_BEFORE + KEEP_AFTER + 1;
+            const start = Math.max(0, Math.min(pages.length - total, current - 1 - KEEP_BEFORE));
+            const end = Math.min(pages.length - 1, start + total - 1);
+            return [start, end];
+        }
+
+        function inWindow(idx) {
+            const [start, end] = windowRange();
+            return idx >= start && idx <= end;
+        }
+
+        function releasePage(pg) {
+            pg.near = false;
+            pg.img.removeAttribute('src');
+            redraw(pg);
+            if (pg.url) {
+                URL.revokeObjectURL(pg.url);
+                pg.url = null;
+            }
+            if (pg.pdf) {
                 pg.pdf.cleanup();
+                pg.pdf = null;
             }
-            if (closed || !blob) return;
-            pg.url = URL.createObjectURL(blob);
-            if (pg.near) pg.img.src = pg.url;
         }
 
-        // Açılışta tüm sayfalar hazırlanır; çok uzun PDF'lerde beklemeden de açılabilir
-        async function prepareAll() {
-            busy = true;
-            let skip = false;
-            const cover = document.createElement('div');
-            cover.dataset.el = 'cover';
-            cover.style.cssText = `top:${stage.offsetTop}px;height:${stage.offsetHeight}px;`;
-            const label = document.createElement('span');
-            const count = document.createElement('small');
-            // İlk yazı sabit, kalanlar karışık sırayla
-            const jokes = [WAIT_TEXTS[0], ...WAIT_TEXTS.slice(1).sort(() => Math.random() - 0.5)];
-            let joke = 0;
-            label.textContent = jokes[0];
-            label.style.cssText = 'transition:opacity 1s ease;font-size:28px;text-align:center;padding:0 24px;max-width:720px;';
-            let fadeTimer = null;
-            const jokeTimer = setInterval(() => {
-                label.style.opacity = '0';
-                fadeTimer = setTimeout(() => {
-                    joke = (joke + 1) % jokes.length;
-                    label.textContent = jokes[joke];
-                    label.style.opacity = '1';
-                }, 1000);
-            }, 8000);
-            const bar = document.createElement('progress');
-            bar.max = pages.length;
-            bar.value = 0;
-            bar.style.cssText = 'width:min(320px,80%);height:14px;';
-            const skipBtn = document.createElement('button');
-            skipBtn.type = 'button';
-            skipBtn.textContent = 'Beklemeden Aç';
-            skipBtn.className = 'fp-m3-btn-tonal';
-            skipBtn.style.padding = '12px 20px';
-            skipBtn.onclick = () => {
-                skip = true;
-                cover.remove();
-            };
-            cover.append(label, bar, count, skipBtn);
-            overlay.appendChild(cover);
-
-            for (let i = 0; i < pages.length && !skip && !closed; i++) {
-                count.textContent = `${i + 1} / ${pages.length}`;
-                await new Promise(done => setTimeout(done, 20));
-                try {
-                    await flatten(pages[i]);
-                } catch (err) {
-                    pages[i].failed = true;
+        function pruneWindow() {
+            const [start, end] = windowRange();
+            pages.forEach((pg, i) => {
+                if ((i < start || i > end) && !pg.near && (pg.url || pg.pdf)) {
+                    releasePage(pg);
                 }
-                bar.value = i + 1;
-            }
-            clearInterval(jokeTimer);
-            clearTimeout(fadeTimer);
-            cover.remove();
-            busy = false;
-            if (!closed) schedule(0);
+            });
         }
 
-        // Aynı anda tek sayfa: önce ekrandakiler, sonra sıradaki birkaç sayfa
+        // Düzleştirme: sayfa yalnızca ekrana yakın ~15 sayfalık pencerede resme çevrilir
+        async function flatten(pg) {
+            if (pg.loading || pg.url || closed) return;
+            pg.loading = true;
+            try {
+                const idx = pages.indexOf(pg);
+                const id = source.book ? [source.book, idx] : null;
+                let blob = id ? await idb('pages', 'readonly', st => st.get(id)).catch(() => null) : null;
+                if (!blob) {
+                    if (!pg.pdf) pg.pdf = await doc.getPage(pg.num);
+                    const base = pg.pdf.getViewport({ scale: 1 });
+                    if (Math.abs(base.width - pg.w) > 1 || Math.abs(base.height - pg.h) > 1) {
+                        pg.w = base.width;
+                        pg.h = base.height;
+                        pg.box.style.width = Math.floor(pg.w * scale) + 'px';
+                        pg.box.style.height = Math.floor(pg.h * scale) + 'px';
+                    }
+                    const viewport = pg.pdf.getViewport({ scale: 1100 / Math.max(base.width, base.height) });
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.floor(viewport.width);
+                    canvas.height = Math.floor(viewport.height);
+                    await pg.pdf.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                    blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.7));
+                    if (id && blob) {
+                        await idb('pages', 'readwrite', st => st.put(blob, id)).catch(() => {});
+                        if (id[1] === 0) await saveThumb(source.book, canvas);
+                    }
+                    canvas.width = canvas.height = 0;
+                    pg.pdf.cleanup();
+                    pg.pdf = null;
+                }
+                if (closed || !blob) return;
+                if (!pg.near && !inWindow(idx)) return;
+                pg.url = URL.createObjectURL(blob);
+                if (pg.near) pg.img.src = pg.url;
+            } finally {
+                pg.loading = false;
+            }
+        }
+
+        // Aynı anda tek sayfa: önce ekrandaki, sonra ~15 sayfalık pencere içindekiler
         function schedule(delay) {
             clearTimeout(renderTimer);
             renderTimer = setTimeout(async function () {
                 if (closed || busy) return;
-                if (pointers.size) return schedule(250);
-                const next = pages[current - 1] && [pages[current - 1], ...pages.filter(p => p.near), ...pages.slice(current, current + 4)]
-                    .find(p => p && !p.url && !p.failed);
+                if (pointers.size) return schedule(200);
+                pruneWindow();
+                const [start, end] = windowRange();
+                const candidates = [];
+                if (pages[current - 1]) candidates.push(pages[current - 1]);
+                pages.forEach(p => { if (p.near) candidates.push(p); });
+                for (let d = 1; d <= Math.max(KEEP_BEFORE, KEEP_AFTER) + 2; d++) {
+                    if (current - 1 + d <= end) candidates.push(pages[current - 1 + d]);
+                    if (current - 1 - d >= start) candidates.push(pages[current - 1 - d]);
+                }
+                const next = candidates.find(p => p && !p.url && !p.failed && !p.loading);
                 if (!next) return;
                 busy = true;
                 try {
@@ -2097,7 +2016,7 @@
                     next.failed = true;
                 }
                 busy = false;
-                if (!closed) schedule(30);
+                if (!closed) schedule(20);
             }, delay);
         }
 
@@ -2107,26 +2026,27 @@
             redraw(pg);
         }
 
-        function hidePage(pg) {
+        function hidePage(pg, idx) {
             pg.near = false;
             pg.img.removeAttribute('src');
             redraw(pg);
+            if (!inWindow(idx)) releasePage(pg);
         }
 
         function layout() {
             if (observer) observer.disconnect();
             pages.forEach(pg => {
-                const v = pg.pdf.getViewport({ scale: scale });
-                pg.box.style.width = Math.floor(v.width) + 'px';
-                pg.box.style.height = Math.floor(v.height) + 'px';
+                pg.box.style.width = Math.floor(pg.w * scale) + 'px';
+                pg.box.style.height = Math.floor(pg.h * scale) + 'px';
             });
             observer = new IntersectionObserver(entries => {
                 entries.forEach(en => {
-                    const pg = pages[Number(en.target.dataset.index)];
+                    const idx = Number(en.target.dataset.index);
+                    const pg = pages[idx];
                     if (en.isIntersecting) showPage(pg);
-                    else hidePage(pg);
+                    else hidePage(pg, idx);
                 });
-                schedule(100);
+                schedule(60);
             }, { root: stage, rootMargin: '600px 0px' });
             pages.forEach(pg => observer.observe(pg.box));
             q('[data-el="zoom"]').textContent = '%' + Math.round(scale * 100);
@@ -2138,6 +2058,8 @@
             pageInput.value = current;
             stage.scrollTop += pages[current - 1].box.getBoundingClientRect().top - stage.getBoundingClientRect().top - 8;
             savePdfPage(key, current);
+            pruneWindow();
+            schedule(0);
         }
 
         // (x, y): yakınlaştırma sırasında sabit kalacak ekran noktası
@@ -2165,8 +2087,7 @@
 
         function fit() {
             if (!pages.length) return;
-            const base = pages[current - 1].pdf.getViewport({ scale: 1 });
-            scale = Math.min(4, Math.max(0.4, (stage.clientWidth - 32) / base.width));
+            scale = Math.min(4, Math.max(0.4, (stage.clientWidth - 32) / pages[current - 1].w));
             layout();
             goTo(current);
         }
@@ -2182,7 +2103,8 @@
             if (document.activeElement !== pageInput) pageInput.value = n;
             clearTimeout(saveTimer);
             saveTimer = setTimeout(() => savePdfPage(key, current), 500);
-            if (!busy) schedule(200);
+            pruneWindow();
+            if (!busy) schedule(120);
         });
 
         function point(pg, e) {
@@ -2320,6 +2242,10 @@
             }
             paintButtons();
 
+            if (d.act === 'spot') {
+                if (spotMode === 'off') startSpotSelect();
+                else clearSpot();
+            }
             if (d.act === 'full') toggleFullscreen();
             if (d.act === 'close') overlay.fpClose();
             if (d.act === 'open') overlay.fpClose().then(ok => ok && openShelf());
@@ -2347,15 +2273,133 @@
         paintButtons();
         wrap.textContent = 'PDF yükleniyor...';
 
+        function clearSpot() {
+            spotMode = 'off';
+            spotLayer.style.display = 'none';
+            spotLayer.style.pointerEvents = 'none';
+            spotLayer.style.background = 'transparent';
+            spotLayer.textContent = '';
+            spotBtn.classList.remove('on');
+        }
+
+        function startSpotSelect() {
+            spotMode = 'select';
+            spotBtn.classList.add('on');
+            spotLayer.textContent = '';
+            spotLayer.style.display = 'block';
+            spotLayer.style.pointerEvents = 'auto';
+            spotLayer.style.touchAction = 'none';
+            spotLayer.style.cursor = 'crosshair';
+            spotLayer.style.background = 'rgba(15, 23, 42, 0.18)';
+
+            const hint = document.createElement('div');
+            hint.id = 'fp-spot-hint';
+            hint.textContent = 'Vurgulanacak alanı seçin';
+            const rectEl = document.createElement('div');
+            rectEl.id = 'fp-spot-rect';
+            rectEl.style.display = 'none';
+            spotLayer.append(hint, rectEl);
+
+            let dragId = null, sx = 0, sy = 0, cx = 0, cy = 0;
+
+            function boxCoords(e) {
+                const r = spotLayer.getBoundingClientRect();
+                return [
+                    Math.max(0, Math.min(r.width, e.clientX - r.left)),
+                    Math.max(0, Math.min(r.height, e.clientY - r.top))
+                ];
+            }
+
+            function drawRect() {
+                const x = Math.min(sx, cx), y = Math.min(sy, cy);
+                const w = Math.abs(cx - sx), h = Math.abs(cy - sy);
+                rectEl.style.left = x + 'px';
+                rectEl.style.top = y + 'px';
+                rectEl.style.width = w + 'px';
+                rectEl.style.height = h + 'px';
+                return { x, y, w, h };
+            }
+
+            spotLayer.onpointerdown = function (e) {
+                if (spotMode !== 'select' || dragId !== null) return;
+                dragId = e.pointerId;
+                try { spotLayer.setPointerCapture(dragId); } catch (err) {}
+                [sx, sy] = boxCoords(e);
+                cx = sx;
+                cy = sy;
+                rectEl.style.display = 'block';
+                drawRect();
+            };
+
+            spotLayer.onpointermove = function (e) {
+                if (spotMode !== 'select' || e.pointerId !== dragId) return;
+                [cx, cy] = boxCoords(e);
+                drawRect();
+            };
+
+            function finishSelect(e) {
+                if (spotMode !== 'select' || e.pointerId !== dragId) return;
+                dragId = null;
+                [cx, cy] = boxCoords(e);
+                const box = drawRect();
+                if (box.w < 24 || box.h < 24) {
+                    rectEl.style.display = 'none';
+                    return;
+                }
+                activateSpot(box);
+            }
+            spotLayer.onpointerup = finishSelect;
+            spotLayer.onpointercancel = finishSelect;
+        }
+
+        function activateSpot(box) {
+            spotMode = 'active';
+            spotLayer.onpointerdown = spotLayer.onpointermove = spotLayer.onpointerup = spotLayer.onpointercancel = null;
+            spotLayer.textContent = '';
+            spotLayer.style.display = 'block';
+            spotLayer.style.pointerEvents = 'none';
+            spotLayer.style.cursor = '';
+            spotLayer.style.background = 'transparent';
+
+            const frame = document.createElement('div');
+            frame.id = 'fp-spot-frame';
+            frame.style.left = box.x + 'px';
+            frame.style.top = box.y + 'px';
+            frame.style.width = box.w + 'px';
+            frame.style.height = box.h + 'px';
+
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.id = 'fp-spot-close';
+            closeBtn.title = 'Vurguyu Kaldır';
+            closeBtn.setAttribute('aria-label', 'Vurguyu Kaldır');
+            closeBtn.textContent = '✕';
+
+            const lr = spotLayer.getBoundingClientRect();
+            const nearTop = box.y < 22;
+            const nearRight = (box.x + box.w + 20) > lr.width;
+            closeBtn.style.top = nearTop ? '6px' : '-18px';
+            closeBtn.style.right = nearRight ? '6px' : '-18px';
+            closeBtn.onclick = e => {
+                e.stopPropagation();
+                clearSpot();
+            };
+
+            frame.appendChild(closeBtn);
+            spotLayer.appendChild(frame);
+        }
+
         function load(pdfjsLib, data) {
             // isEvalSupported: false -> pdf.js 3.x güvenlik açığına (CVE-2024-4367) karşı
             pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise.then(async function (loaded) {
                 if (closed) return loaded.destroy();
                 doc = loaded;
+                const firstPdf = await doc.getPage(1);
+                if (closed) return;
+                const firstVp = firstPdf.getViewport({ scale: 1 });
+                const defW = firstVp.width, defH = firstVp.height;
                 const list = [];
                 for (let n = 1; n <= doc.numPages; n++) {
-                    const pdf = await doc.getPage(n);
-                    if (closed) return;
                     const box = document.createElement('div');
                     box.dataset.index = n - 1;
                     box.style.cssText = 'position:relative;flex:none;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.12);';
@@ -2366,7 +2410,7 @@
                     img.style.cssText = ink.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
                     ink.width = ink.height = 0;
                     box.append(img, ink);
-                    list.push({ box: box, img: img, ink: ink, pdf: pdf, strokes: [], url: null, near: false });
+                    list.push({ box: box, img: img, ink: ink, pdf: n === 1 ? firstPdf : null, num: n, w: defW, h: defH, strokes: [], url: null, near: false, loading: false, failed: false });
                 }
                 pages.push(...list);
                 wrap.textContent = '';
@@ -2375,7 +2419,6 @@
                 const saved = GM_getValue('fp_pdf_pages', []).find(x => x[0] === key);
                 layout();
                 goTo(saved ? saved[1] : 1);
-                prepareAll();
                 if (url) {
                     const links = GM_getValue('fp_pdf_links', []).filter(x => x.url !== url);
                     let name = url.split(/[?#]/)[0].split('/').pop();
