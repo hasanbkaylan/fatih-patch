@@ -3,30 +3,32 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dosya Al</title>
+  <title>Dosya Al — Akıllı Tahta</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
-      --md-sys-color-primary: #0b57d0;
-      --md-sys-color-on-primary: #ffffff;
-      --md-sys-color-primary-container: #d3e3fd;
-      --md-sys-color-on-primary-container: #041e49;
-      --md-sys-color-secondary-container: #c2e7ff;
-      --md-sys-color-on-secondary-container: #001d35;
-      --md-sys-color-surface: #f4f7fc;
-      --md-sys-color-surface-container: #ffffff;
-      --md-sys-color-surface-container-high: #e8eef7;
-      --md-sys-color-on-surface: #111318;
-      --md-sys-color-on-surface-variant: #3b3e45;
-      --md-sys-color-outline: #5e636e;
-      --md-sys-color-outline-variant: #b8bec9;
-      --md-sys-color-error: #b3261e;
-      --md-sys-color-error-container: #f9dedc;
-      --md-sys-color-on-error-container: #410e0b;
-      --md-sys-color-success: #146c2e;
-      --md-sys-color-success-container: #c4eed0;
-      --md-sys-color-on-success-container: #072711;
-      --shadow-1: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --md-primary: #0b57d0;
+      --md-on-primary: #ffffff;
+      --md-primary-container: #d3e3fd;
+      --md-on-primary-container: #041e49;
+      --md-secondary-container: #c2e7ff;
+      --md-on-secondary-container: #001d35;
+      --md-surface: #f3f6fc;
+      --md-surface-container: #ffffff;
+      --md-surface-container-high: #e8eef7;
+      --md-on-surface: #111318;
+      --md-on-surface-variant: #444746;
+      --md-outline-variant: #c4c7c5;
+      --md-error: #b3261e;
+      --md-error-container: #f9dedc;
+      --md-on-error-container: #410e0b;
+      --md-success: #146c2e;
+      --md-success-container: #c4eed0;
+      --md-on-success-container: #072711;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
       --radius-xl: 32px;
       --radius-lg: 22px;
       --radius-md: 16px;
@@ -35,26 +37,25 @@
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --md-sys-color-primary: #a8c7fa;
-        --md-sys-color-on-primary: #062e6f;
-        --md-sys-color-primary-container: #0842a0;
-        --md-sys-color-on-primary-container: #e3ecff;
-        --md-sys-color-secondary-container: #004a77;
-        --md-sys-color-on-secondary-container: #d1ecff;
-        --md-sys-color-surface: #0d1016;
-        --md-sys-color-surface-container: #171b24;
-        --md-sys-color-surface-container-high: #232936;
-        --md-sys-color-on-surface: #f1f3f6;
-        --md-sys-color-on-surface-variant: #c7ccd6;
-        --md-sys-color-outline: #98a0ad;
-        --md-sys-color-outline-variant: #444b59;
-        --md-sys-color-error: #f2b8b5;
-        --md-sys-color-error-container: #8c1d18;
-        --md-sys-color-on-error-container: #f9dedc;
-        --md-sys-color-success: #6dd58c;
-        --md-sys-color-success-container: #0f5223;
-        --md-sys-color-on-success-container: #c4eed0;
-        --shadow-1: 0 6px 28px rgba(0, 0, 0, 0.45);
+        --md-primary: #a8c7fa;
+        --md-on-primary: #062e6f;
+        --md-primary-container: #0842a0;
+        --md-on-primary-container: #e3ecff;
+        --md-secondary-container: #004a77;
+        --md-on-secondary-container: #d1ecff;
+        --md-surface: #0e1117;
+        --md-surface-container: #171b24;
+        --md-surface-container-high: #222834;
+        --md-on-surface: #f1f3f6;
+        --md-on-surface-variant: #c4c7c5;
+        --md-outline-variant: #444b59;
+        --md-error: #f2b8b5;
+        --md-error-container: #8c1d18;
+        --md-on-error-container: #f9dedc;
+        --md-success: #6dd58c;
+        --md-success-container: #0f5223;
+        --md-on-success-container: #c4eed0;
+        --shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
       }
     }
 
@@ -67,10 +68,10 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background-color: var(--md-sys-color-surface);
-      color: var(--md-sys-color-on-surface);
+      background-color: var(--md-surface);
+      color: var(--md-on-surface);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      line-height: 1.45;
+      line-height: 1.4;
     }
 
     body {
@@ -78,257 +79,216 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: 24px 24px 80px;
     }
 
-    .board-shell {
+    .board-container {
       width: 100%;
-      max-width: 680px;
+      max-width: 960px;
       display: flex;
       flex-direction: column;
       gap: 20px;
     }
 
-    .board-header {
-      text-align: center;
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
-    .board-badge {
-      display: inline-block;
-      padding: 8px 18px;
-      border-radius: var(--radius-pill);
-      background-color: var(--md-sys-color-secondary-container);
-      color: var(--md-sys-color-on-secondary-container);
-      font-size: 1rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
-
-    .board-header h1 {
+    .title-group h1 {
       margin: 0;
-      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
-    .board-header p {
-      margin: 8px 0 0;
-      font-size: clamp(1.05rem, 2vw, 1.25rem);
-      color: var(--md-sys-color-on-surface-variant);
+    .title-group p {
+      margin: 4px 0 0;
+      font-size: 1.05rem;
+      color: var(--md-on-surface-variant);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .status-chip.success {
+      background-color: var(--md-success-container);
+      color: var(--md-on-success-container);
+    }
+
+    .status-chip.error {
+      background-color: var(--md-error-container);
+      color: var(--md-on-error-container);
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .card {
-      background-color: var(--md-sys-color-surface-container);
+      background-color: var(--md-surface-container);
       border-radius: var(--radius-xl);
-      padding: clamp(22px, 4vw, 36px);
-      box-shadow: var(--shadow-1);
-      border: 2px solid var(--md-sys-color-outline-variant);
+      padding: clamp(22px, 3vw, 34px);
+      box-shadow: var(--shadow);
+      border: 2px solid var(--md-outline-variant);
       display: flex;
       flex-direction: column;
-      gap: 24px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* 6 Kutucuklu Kod Göstergesi */
-    .code-slots {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: clamp(8px, 1.5vw, 14px);
-    }
-
-    .code-slot {
-      aspect-ratio: 1 / 1.1;
-      border-radius: var(--radius-md);
-      border: 3px solid var(--md-sys-color-outline-variant);
-      background-color: var(--md-sys-color-surface-container-high);
-      display: flex;
-      align-items: center;
       justify-content: center;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      color: var(--md-sys-color-on-surface);
-      transition: border-color 0.15s ease, background-color 0.15s ease;
+      gap: 20px;
     }
 
-    .code-slot.active {
-      border-color: var(--md-sys-color-primary);
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
+    .code-panel {
+      text-align: center;
     }
 
-    .code-slot.filled {
-      border-color: var(--md-sys-color-primary);
-    }
-
-    /* Dokunmatik Sayısal Tuş Takımı */
-    .keypad {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
-    .key-btn {
-      min-height: 76px;
-      border: 2px solid var(--md-sys-color-outline-variant);
-      border-radius: var(--radius-lg);
-      background-color: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-on-surface);
-      font-size: 2rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-      transition: transform 0.1s ease, background-color 0.15s ease;
-    }
-
-    .key-btn:active {
-      transform: scale(0.96);
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-    }
-
-    .key-btn.action-delete {
-      font-size: 1.35rem;
-      background-color: var(--md-sys-color-error-container);
-      color: var(--md-sys-color-on-error-container);
-      border-color: transparent;
-    }
-
-    .key-btn.action-connect {
-      font-size: 1.35rem;
-      background-color: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-      border-color: transparent;
-    }
-
-    .key-btn:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    /* Aktarım ve Durum Ekranı */
-    .transfer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .code-pill {
-      padding: 10px 20px;
-      border-radius: var(--radius-pill);
-      background-color: var(--md-sys-color-primary-container);
-      color: var(--md-sys-color-on-primary-container);
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .status-pill {
-      padding: 10px 20px;
-      border-radius: var(--radius-pill);
-      background-color: var(--md-sys-color-surface-container-high);
-      color: var(--md-sys-color-on-surface);
+    .code-caption {
       font-size: 1.1rem;
       font-weight: 700;
+      color: var(--md-on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
     }
 
-    .status-pill.success {
-      background-color: var(--md-sys-color-success-container);
-      color: var(--md-sys-color-on-success-container);
+    .huge-code {
+      font-size: clamp(4rem, 10vw, 6.5rem);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      line-height: 1.05;
+      color: var(--md-primary);
+      font-variant-numeric: tabular-nums;
+      user-select: all;
     }
 
-    .status-pill.error {
-      background-color: var(--md-sys-color-error-container);
-      color: var(--md-sys-color-on-error-container);
+    .channel-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-surface-container-high);
+      color: var(--md-on-surface-variant);
+      font-size: 0.95rem;
+      font-weight: 600;
     }
 
-    .file-card {
-      padding: 20px;
+    .qr-panel {
+      align-items: center;
+      text-align: center;
+    }
+
+    .qr-box {
+      background-color: #ffffff;
+      padding: 16px;
       border-radius: var(--radius-lg);
-      background-color: var(--md-sys-color-surface-container-high);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 212px;
+      min-height: 212px;
+      border: 1px solid var(--md-outline-variant);
+    }
+
+    .qr-hint {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--md-on-surface-variant);
+      max-width: 240px;
+    }
+
+    .transfer-card {
+      gap: 18px;
+    }
+
+    .file-info-box {
+      padding: 18px 20px;
+      border-radius: var(--radius-lg);
+      background-color: var(--md-surface-container-high);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
     }
 
     .file-name {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 700;
       word-break: break-word;
     }
 
-    .file-meta {
-      font-size: 1.1rem;
-      color: var(--md-sys-color-on-surface-variant);
+    .file-size {
+      font-size: 1.05rem;
       font-weight: 600;
+      color: var(--md-on-surface-variant);
     }
 
     .progress-header {
       display: flex;
-      align-items: baseline;
       justify-content: space-between;
-      font-size: 1.35rem;
+      align-items: baseline;
+      font-size: 1.3rem;
       font-weight: 800;
     }
 
     .progress-track {
       width: 100%;
-      height: 22px;
+      height: 20px;
       border-radius: var(--radius-pill);
-      background-color: var(--md-sys-color-surface-container-high);
+      background-color: var(--md-surface-container-high);
       overflow: hidden;
     }
 
     .progress-fill {
-      height: 100%;
       width: 0%;
+      height: 100%;
       border-radius: var(--radius-pill);
-      background-color: var(--md-sys-color-primary);
+      background-color: var(--md-primary);
       transition: width 0.15s linear;
     }
 
     .progress-fill.done {
-      background-color: var(--md-sys-color-success);
+      background-color: var(--md-success);
     }
 
-    .error-banner {
-      padding: 18px 20px;
-      border-radius: var(--radius-md);
-      background-color: var(--md-sys-color-error-container);
-      color: var(--md-sys-color-on-error-container);
-      font-size: 1.15rem;
-      font-weight: 600;
-      text-align: center;
-    }
-
-    .actions-stack {
+    .actions-row {
       display: flex;
-      flex-direction: column;
-      gap: 14px;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .btn-large {
-      width: 100%;
-      min-height: 68px;
+      flex: 1 1 220px;
+      min-height: 60px;
       border: none;
       border-radius: var(--radius-pill);
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 700;
       cursor: pointer;
+      padding: 14px 24px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      padding: 16px 28px;
       transition: transform 0.12s ease;
     }
 
@@ -336,22 +296,57 @@
       transform: scale(0.98);
     }
 
-    .btn-primary {
-      background-color: var(--md-sys-color-primary);
-      color: var(--md-sys-color-on-primary);
-    }
-
     .btn-success {
-      background-color: var(--md-sys-color-success);
+      background-color: var(--md-success);
       color: #ffffff;
     }
 
-    .btn-tonal {
-      background-color: var(--md-sys-color-secondary-container);
-      color: var(--md-sys-color-on-secondary-container);
+    .btn-primary {
+      background-color: var(--md-primary);
+      color: var(--md-on-primary);
     }
 
-    /* Tam Ekran Dosya Önizleme Katmanı */
+    .btn-tonal {
+      background-color: var(--md-secondary-container);
+      color: var(--md-on-secondary-container);
+    }
+
+    .error-banner {
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--md-error-container);
+      color: var(--md-on-error-container);
+      font-size: 1.05rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .switch-channel-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 100;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--md-outline-variant);
+      background-color: var(--md-surface-container);
+      color: var(--md-on-surface);
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
+    .switch-channel-btn:active {
+      transform: scale(0.96);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Tam Ekran Önizleme */
     .viewer-overlay {
       position: fixed;
       inset: 0;
@@ -373,7 +368,7 @@
     }
 
     .viewer-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
@@ -381,16 +376,15 @@
     }
 
     .viewer-close {
-      min-height: 48px;
+      min-height: 46px;
       padding: 10px 24px;
       border: none;
       border-radius: var(--radius-pill);
       background-color: #f2b8b5;
       color: #410e0b;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
     .viewer-body {
@@ -399,7 +393,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 8px;
+      padding: 10px;
     }
 
     .viewer-body iframe {
@@ -419,79 +413,59 @@
   </style>
 </head>
 <body>
-  <main class="board-shell">
-    <header class="board-header">
-      <div class="board-badge">Akıllı Tahta Alıcı Ekranı</div>
-      <h1>Dosya Al</h1>
-      <p>Telefondaki 6 haneli kodu dokunmatik tuşlarla veya klavyeyle girin</p>
+  <main class="board-container">
+    <header class="top-bar">
+      <div class="title-group">
+        <h1>Akıllı Tahta Dosya Alıcı</h1>
+        <p>Telefonunuzdan kodu girin veya karekodu okutun</p>
+      </div>
+      <div id="statusChip" class="status-chip">Ağ kanalları taranıyor...</div>
     </header>
 
-    <!-- Adım 1: Kod Giriş Ekranı -->
-    <section id="entryView" class="card">
-      <div id="codeSlots" class="code-slots" aria-label="6 haneli kod göstergesi">
-        <div class="code-slot active"></div>
-        <div class="code-slot"></div>
-        <div class="code-slot"></div>
-        <div class="code-slot"></div>
-        <div class="code-slot"></div>
-        <div class="code-slot"></div>
+    <section class="main-grid">
+      <div class="card code-panel">
+        <div class="code-caption">6 Haneli Oturum Kodu</div>
+        <div id="codeDisplay" class="huge-code">------</div>
+        <div id="channelLabel" class="channel-pill">Uygun kanal seçiliyor...</div>
       </div>
 
-      <div id="entryError" class="error-banner hidden"></div>
-
-      <div class="keypad" aria-label="Sayısal tuş takımı">
-        <button type="button" class="key-btn" data-key="1">1</button>
-        <button type="button" class="key-btn" data-key="2">2</button>
-        <button type="button" class="key-btn" data-key="3">3</button>
-        <button type="button" class="key-btn" data-key="4">4</button>
-        <button type="button" class="key-btn" data-key="5">5</button>
-        <button type="button" class="key-btn" data-key="6">6</button>
-        <button type="button" class="key-btn" data-key="7">7</button>
-        <button type="button" class="key-btn" data-key="8">8</button>
-        <button type="button" class="key-btn" data-key="9">9</button>
-        <button type="button" class="key-btn action-delete" id="deleteKey">Sil</button>
-        <button type="button" class="key-btn" data-key="0">0</button>
-        <button type="button" class="key-btn action-connect" id="connectKey" disabled>Bağlan</button>
+      <div class="card qr-panel">
+        <div id="qrBox" class="qr-box"></div>
+        <div class="qr-hint">Telefon kamerasıyla okutarak doğrudan dosya seçebilirsiniz</div>
       </div>
     </section>
 
-    <!-- Adım 2: Aktarım ve İndirme Ekranı -->
-    <section id="receiveView" class="card hidden">
-      <div class="transfer-top">
-        <div id="activeCodePill" class="code-pill">------</div>
-        <div id="statusPill" class="status-pill">Bağlanılıyor...</div>
-      </div>
-
-      <div class="file-card">
-        <div id="fileName" class="file-name">Dosya bilgisi bekleniyor...</div>
-        <div id="fileMeta" class="file-meta">-</div>
+    <section id="transferCard" class="card transfer-card hidden">
+      <div class="file-info-box">
+        <div id="fileName" class="file-name">Dosya bekleniyor...</div>
+        <div id="fileSize" class="file-size">-</div>
       </div>
 
       <div>
         <div class="progress-header">
-          <span>Aktarım İlerlemesi</span>
+          <span id="progressLabel">Aktarım Durumu</span>
           <span id="percentText">%0</span>
         </div>
-        <div class="progress-track" aria-label="Aktarım ilerlemesi">
+        <div class="progress-track">
           <div id="progressFill" class="progress-fill"></div>
         </div>
       </div>
 
-      <div id="receiveError" class="error-banner hidden"></div>
+      <div id="errorBanner" class="error-banner hidden"></div>
 
-      <div class="actions-stack">
+      <div class="actions-row">
         <button type="button" id="openScreenBtn" class="btn-large btn-success hidden">Dosyayı Ekranda Aç</button>
         <button type="button" id="downloadAgainBtn" class="btn-large btn-primary hidden">Tekrar İndir</button>
-        <button type="button" id="retryBtn" class="btn-large btn-primary hidden">Yeniden Dene</button>
-        <button type="button" id="newCodeBtn" class="btn-large btn-tonal">Yeni Kod Gir</button>
+        <button type="button" id="newSessionBtn" class="btn-large btn-tonal hidden">Yeni Dosya Al</button>
       </div>
     </section>
   </main>
 
-  <!-- Tam Ekran Önizleme Katmanı -->
+  <button type="button" id="switchChannelBtn" class="switch-channel-btn">Kanalı Değiştir</button>
+
   <div id="viewerOverlay" class="viewer-overlay hidden">
     <div class="viewer-toolbar">
-      <div id="viewerTitle" class="viewer-title">Dosya Önizleme</div>
+      <div id="viewerTitle" class="viewer-title">Önizleme</div>
       <button type="button" id="viewerCloseBtn" class="viewer-close">Kapat</button>
     </div>
     <div id="viewerBody" class="viewer-body"></div>
@@ -499,369 +473,756 @@
 
   <script>
     (function () {
-      const PEER_PREFIX = "fatih-aktar-";
-      const CONNECT_TIMEOUT_MS = 15000;
+      const PROBE_TIMEOUT_MS = 3000;
+      const CHANNEL_NAMES = {
+        0: "Kanal 0 • Doğrudan Eşler Arası (Ana Sunucu)",
+        1: "Kanal 1 • Doğrudan Eşler Arası (Çoklu Yönlendirme)",
+        2: "Kanal 2 • Güvenli Soket Kanalı (Ağ 1)",
+        3: "Kanal 3 • Güvenli Soket Kanalı (Ağ 2)",
+        4: "Kanal 4 • Güvenli Soket Kanalı (Ağ 3)",
+        5: "Kanal 5 • Dağıtık Röle Ağı",
+        6: "Kanal 6 • Geçici Bulut Aktarımı 1",
+        7: "Kanal 7 • Tek Seferlik Bulut Aktarımı",
+        8: "Kanal 8 • Geçici Bulut Aktarımı 2",
+        9: "Kanal 9 • Geçici Bulut Aktarımı 3"
+      };
 
-      const entryView = document.getElementById("entryView");
-      const receiveView = document.getElementById("receiveView");
-      const codeSlots = Array.from(document.querySelectorAll(".code-slot"));
-      const entryError = document.getElementById("entryError");
-      const deleteKey = document.getElementById("deleteKey");
-      const connectKey = document.getElementById("connectKey");
+      const MQTT_BROKERS = {
+        2: "wss://broker.emqx.io:8084/mqtt",
+        3: "wss://broker.hivemq.com:8884/mqtt",
+        4: "wss://test.mosquitto.org:8081"
+      };
 
-      const activeCodePill = document.getElementById("activeCodePill");
-      const statusPill = document.getElementById("statusPill");
+      const CLOUD_ENDPOINTS = {
+        6: "https://tmpfiles.org/api/v1/upload",
+        7: "https://file.io",
+        8: "https://uguu.se/upload.php",
+        9: "https://litterbox.catbox.moe/resources/internals/api.php"
+      };
+
+      const GUN_PEERS = [
+        "https://gun-manhattan.herokuapp.com/gun",
+        "https://relay.peer.ooo/gun"
+      ];
+
+      const statusChip = document.getElementById("statusChip");
+      const codeDisplay = document.getElementById("codeDisplay");
+      const channelLabel = document.getElementById("channelLabel");
+      const qrBox = document.getElementById("qrBox");
+      const transferCard = document.getElementById("transferCard");
       const fileNameEl = document.getElementById("fileName");
-      const fileMetaEl = document.getElementById("fileMeta");
+      const fileSizeEl = document.getElementById("fileSize");
+      const progressLabel = document.getElementById("progressLabel");
       const percentText = document.getElementById("percentText");
       const progressFill = document.getElementById("progressFill");
-      const receiveError = document.getElementById("receiveError");
-
+      const errorBanner = document.getElementById("errorBanner");
       const openScreenBtn = document.getElementById("openScreenBtn");
       const downloadAgainBtn = document.getElementById("downloadAgainBtn");
-      const retryBtn = document.getElementById("retryBtn");
-      const newCodeBtn = document.getElementById("newCodeBtn");
+      const newSessionBtn = document.getElementById("newSessionBtn");
+      const switchChannelBtn = document.getElementById("switchChannelBtn");
 
       const viewerOverlay = document.getElementById("viewerOverlay");
       const viewerTitle = document.getElementById("viewerTitle");
       const viewerBody = document.getElementById("viewerBody");
       const viewerCloseBtn = document.getElementById("viewerCloseBtn");
 
-      let enteredCode = "";
-      let peer = null;
-      let conn = null;
-      let connectTimer = null;
+      let activeChannel = null;
+      let sessionCode = "";
+      const workingChannels = new Set();
+      const blacklistedChannels = new Set();
 
+      let activeCleanup = null;
       let fileMeta = null;
-      let chunks = [];
+      let receiveChunks = [];
       let receivedBytes = 0;
-      let transferDone = false;
+      let chunkMap = {};
+      let totalExpectedChunks = 0;
+      let transferComplete = false;
       let currentBlobUrl = null;
+      let rtcPc = null;
 
       function formatBytes(bytes) {
         if (!bytes) return "0 Bayt";
         const units = ["Bayt", "KB", "MB", "GB"];
         const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
-        const value = bytes / Math.pow(1024, i);
-        return (i === 0 ? value : value.toFixed(2)) + " " + units[i];
+        const val = bytes / Math.pow(1024, i);
+        return (i === 0 ? val : val.toFixed(2)) + " " + units[i];
       }
 
-      function renderSlots() {
-        codeSlots.forEach(function (slot, index) {
-          const ch = enteredCode[index] || "";
-          slot.textContent = ch;
-          slot.classList.toggle("filled", Boolean(ch));
-          slot.classList.toggle("active", index === enteredCode.length && enteredCode.length < 6);
-        });
-        connectKey.disabled = enteredCode.length !== 6;
-      }
-
-      function appendDigit(digit) {
-        if (enteredCode.length >= 6) return;
-        entryError.classList.add("hidden");
-        enteredCode += digit;
-        renderSlots();
-        if (enteredCode.length === 6) {
-          startConnection(enteredCode);
-        }
-      }
-
-      function removeDigit() {
-        if (enteredCode.length === 0) return;
-        entryError.classList.add("hidden");
-        enteredCode = enteredCode.slice(0, -1);
-        renderSlots();
+      function generateSessionCode(channelIndex) {
+        const suffix = String(Math.floor(10000 + Math.random() * 90000));
+        return String(channelIndex) + suffix;
       }
 
       function setStatus(text, type) {
-        statusPill.textContent = text;
-        statusPill.className = "status-pill" + (type ? " " + type : "");
+        statusChip.textContent = text;
+        statusChip.className = "status-chip" + (type ? " " + type : "");
       }
 
-      function setProgress(percent) {
+      function setProgress(percent, label) {
         const clamped = Math.max(0, Math.min(100, Math.round(percent)));
         progressFill.style.width = clamped + "%";
         percentText.textContent = "%" + clamped;
+        if (label) progressLabel.textContent = label;
       }
 
-      function showReceiveError(message) {
-        receiveError.textContent = message;
-        receiveError.classList.remove("hidden");
-        retryBtn.classList.remove("hidden");
-        setStatus("Bağlantı Hatası", "error");
+      function renderQRCode(code) {
+        qrBox.innerHTML = "";
+        const targetUrl = new URL("aktar.html?kod=" + code, window.location.href).href;
+        new QRCode(qrBox, {
+          text: targetUrl,
+          width: 180,
+          height: 180,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.M
+        });
       }
 
-      function clearReceiveError() {
-        receiveError.textContent = "";
-        receiveError.classList.add("hidden");
-        retryBtn.classList.add("hidden");
-      }
-
-      function cleanupPeer() {
-        if (connectTimer) {
-          clearTimeout(connectTimer);
-          connectTimer = null;
-        }
-        if (conn) {
-          try { conn.close(); } catch (_) {}
-          conn = null;
-        }
-        if (peer) {
-          try { peer.destroy(); } catch (_) {}
-          peer = null;
-        }
-      }
-
-      function revokeBlobUrl() {
+      function revokeBlob() {
         if (currentBlobUrl) {
           URL.revokeObjectURL(currentBlobUrl);
           currentBlobUrl = null;
         }
       }
 
+      function resetTransferUI() {
+        fileMeta = null;
+        receiveChunks = [];
+        chunkMap = {};
+        totalExpectedChunks = 0;
+        receivedBytes = 0;
+        transferComplete = false;
+        revokeBlob();
+        errorBanner.classList.add("hidden");
+        openScreenBtn.classList.add("hidden");
+        downloadAgainBtn.classList.add("hidden");
+        newSessionBtn.classList.add("hidden");
+        progressFill.classList.remove("done");
+        setProgress(0, "Aktarım Durumu");
+      }
+
       function isPreviewable(meta) {
         if (!meta) return null;
         const mime = (meta.mime || "").toLowerCase();
         const name = (meta.name || "").toLowerCase();
-        if (mime === "application/pdf" || name.endsWith(".pdf")) {
-          return "pdf";
-        }
-        if (
-          mime === "image/jpeg" ||
-          mime === "image/png" ||
-          mime === "image/webp" ||
-          /\.(jpe?g|png|webp)$/.test(name)
-        ) {
-          return "image";
-        }
+        if (mime === "application/pdf" || name.endsWith(".pdf")) return "pdf";
+        if (mime.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/.test(name)) return "image";
         return null;
       }
 
       function triggerDownload(url, filename) {
         const a = document.createElement("a");
         a.href = url;
-        a.download = filename || "indirilen-dosya";
+        a.download = filename || "gelen-dosya";
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
       }
 
-      function finalizeTransfer() {
-        if (transferDone || !fileMeta) return;
-        transferDone = true;
+      function base64ToUint8Array(base64) {
+        const binary = atob(base64);
+        const len = binary.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        return bytes;
+      }
 
-        try {
-          conn.send({ type: "done" });
-        } catch (_) {}
-
-        revokeBlobUrl();
-        const blob = new Blob(chunks, { type: fileMeta.mime || "application/octet-stream" });
-        chunks = [];
+      function finishWithBlob(blob, meta) {
+        if (transferComplete) return;
+        transferComplete = true;
+        revokeBlob();
         currentBlobUrl = URL.createObjectURL(blob);
-
-        setProgress(100);
+        setProgress(100, "Tamamlandı");
         progressFill.classList.add("done");
-        setStatus("Aktarım Tamamlandı", "success");
-        fileMetaEl.textContent = formatBytes(fileMeta.size) + " • İndirildi";
+        setStatus("Dosya alındı", "success");
+        fileNameEl.textContent = meta.name;
+        fileSizeEl.textContent = formatBytes(meta.size || blob.size) + " • İndirildi";
 
-        triggerDownload(currentBlobUrl, fileMeta.name);
+        triggerDownload(currentBlobUrl, meta.name);
         downloadAgainBtn.classList.remove("hidden");
+        newSessionBtn.classList.remove("hidden");
 
-        if (isPreviewable(fileMeta)) {
+        if (isPreviewable(meta)) {
           openScreenBtn.classList.remove("hidden");
         }
       }
 
-      function handleIncomingData(data) {
-        if (data && typeof data === "object" && !(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data) && !(data instanceof Blob)) {
-          if (data.type === "meta") {
-            fileMeta = {
-              name: data.name || "dosya",
-              size: Number(data.size) || 0,
-              mime: data.mime || "application/octet-stream"
-            };
-            chunks = [];
-            receivedBytes = 0;
-            fileNameEl.textContent = fileMeta.name;
-            fileMetaEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
-            setStatus("Dosya alınıyor...", "");
-            if (fileMeta.size === 0) {
-              finalizeTransfer();
-            }
-            return;
-          }
-          if (data.type === "eof") {
-            finalizeTransfer();
-            return;
-          }
+      function handleChannelFailure(reason) {
+        if (transferComplete) return;
+        if (activeChannel !== null) {
+          blacklistedChannels.add(activeChannel);
         }
+        errorBanner.textContent = reason + " Başka bir kanala geçiliyor...";
+        errorBanner.classList.remove("hidden");
+        transferCard.classList.remove("hidden");
+        setStatus("Alternatif kanala geçiliyor...", "error");
+        setTimeout(function () {
+          switchToNextChannel();
+        }, 1200);
+      }
 
-        if (!fileMeta || transferDone) return;
+      /* ---------------- 10 KANALLI PARALEL TEST ---------------- */
+      function withTimeout(promise, ms) {
+        return new Promise(function (resolve, reject) {
+          const timer = setTimeout(function () {
+            reject(new Error("zaman_asimi"));
+          }, ms);
+          promise.then(
+            function (val) { clearTimeout(timer); resolve(val); },
+            function (err) { clearTimeout(timer); reject(err); }
+          );
+        });
+      }
 
-        let chunkSize = 0;
-        if (data instanceof ArrayBuffer) {
-          chunks.push(data);
-          chunkSize = data.byteLength;
-        } else if (ArrayBuffer.isView(data)) {
-          chunks.push(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
-          chunkSize = data.byteLength;
-        } else if (data instanceof Blob) {
-          chunks.push(data);
-          chunkSize = data.size;
-        }
+      function probePeerJS(channelId, config) {
+        return withTimeout(new Promise(function (resolve, reject) {
+          if (typeof Peer === "undefined") return reject(new Error("yok"));
+          const testId = "fatih-test-" + channelId + "-" + Math.floor(Math.random() * 100000);
+          let p;
+          try {
+            p = config ? new Peer(testId, { config: config }) : new Peer(testId);
+          } catch (e) {
+            return reject(e);
+          }
+          p.on("open", function () {
+            try { p.destroy(); } catch (_) {}
+            workingChannels.add(channelId);
+            resolve(channelId);
+          });
+          p.on("error", function (err) {
+            try { p.destroy(); } catch (_) {}
+            reject(err);
+          });
+        }), PROBE_TIMEOUT_MS);
+      }
 
-        if (chunkSize > 0) {
-          receivedBytes += chunkSize;
-          const total = fileMeta.size || receivedBytes;
-          const percent = total === 0 ? 100 : (receivedBytes / total) * 100;
-          setProgress(percent);
-          fileMetaEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+      function probeMQTT(channelId, url) {
+        return withTimeout(new Promise(function (resolve, reject) {
+          if (typeof mqtt === "undefined") return reject(new Error("yok"));
+          let client;
+          try {
+            client = mqtt.connect(url, {
+              connectTimeout: PROBE_TIMEOUT_MS,
+              reconnectPeriod: 0
+            });
+          } catch (e) {
+            return reject(e);
+          }
+          client.on("connect", function () {
+            try { client.end(true); } catch (_) {}
+            workingChannels.add(channelId);
+            resolve(channelId);
+          });
+          client.on("error", function (err) {
+            try { client.end(true); } catch (_) {}
+            reject(err);
+          });
+        }), PROBE_TIMEOUT_MS);
+      }
+
+      function probeGun(channelId) {
+        return withTimeout(new Promise(function (resolve, reject) {
+          if (typeof Gun === "undefined") return reject(new Error("yok"));
+          const controller = new AbortController();
+          fetch(GUN_PEERS[0].replace("/gun", ""), { mode: "no-cors", signal: controller.signal })
+            .then(function () {
+              workingChannels.add(channelId);
+              resolve(channelId);
+            })
+            .catch(reject);
+        }), PROBE_TIMEOUT_MS);
+      }
+
+      function probeCloud(channelId, url) {
+        return withTimeout(new Promise(function (resolve, reject) {
+          const controller = new AbortController();
+          fetch(url, { method: "HEAD", mode: "no-cors", signal: controller.signal })
+            .then(function () {
+              workingChannels.add(channelId);
+              resolve(channelId);
+            })
+            .catch(function () {
+              fetch(url, { method: "GET", mode: "no-cors", signal: controller.signal })
+                .then(function () {
+                  workingChannels.add(channelId);
+                  resolve(channelId);
+                })
+                .catch(reject);
+            });
+        }), PROBE_TIMEOUT_MS);
+      }
+
+      function buildProbes() {
+        return [
+          probePeerJS(0, null),
+          probePeerJS(1, {
+            iceServers: [
+              { urls: "stun:stun.l.google.com:19302" },
+              { urls: "stun:stun1.l.google.com:19302" },
+              { urls: "stun:stun.cloudflare.com:3478" }
+            ]
+          }),
+          probeMQTT(2, MQTT_BROKERS[2]),
+          probeMQTT(3, MQTT_BROKERS[3]),
+          probeMQTT(4, MQTT_BROKERS[4]),
+          probeGun(5),
+          probeCloud(6, CLOUD_ENDPOINTS[6]),
+          probeCloud(7, CLOUD_ENDPOINTS[7]),
+          probeCloud(8, CLOUD_ENDPOINTS[8]),
+          probeCloud(9, CLOUD_ENDPOINTS[9])
+        ];
+      }
+
+      async function discoverAndStart() {
+        setStatus("10 ağ kanalı test ediliyor...", "");
+        const probes = buildProbes();
+
+        // Tüm testleri paralel çalıştır, ilk yanıt vereni hemen seç
+        try {
+          const firstWinner = await Promise.any(probes);
+          if (!blacklistedChannels.has(firstWinner)) {
+            activateChannel(firstWinner);
+          } else {
+            switchToNextChannel();
+          }
+        } catch (_) {
+          // Tüm testler 3 sn içinde yanıt veremezse sırayla 2. veya 6. kanalı dene
+          setStatus("Doğrudan yanıt alınamadı, yedek kanal deneniyor...", "error");
+          activateChannel(2);
         }
       }
 
-      function startConnection(code) {
-        cleanupPeer();
-        clearReceiveError();
-        revokeBlobUrl();
+      function switchToNextChannel() {
+        const candidates = [];
+        for (const ch of workingChannels) {
+          if (!blacklistedChannels.has(ch) && ch !== activeChannel) {
+            candidates.push(ch);
+          }
+        }
+        for (let i = 0; i <= 9; i++) {
+          if (!blacklistedChannels.has(i) && i !== activeChannel && !candidates.includes(i)) {
+            candidates.push(i);
+          }
+        }
+        if (candidates.length === 0) {
+          blacklistedChannels.clear();
+          discoverAndStart();
+          return;
+        }
+        activateChannel(candidates[0]);
+      }
 
-        fileMeta = null;
-        chunks = [];
-        receivedBytes = 0;
-        transferDone = false;
+      /* ---------------- KANAL OTURUM YÖNETİMİ ---------------- */
+      function activateChannel(channelId) {
+        if (activeCleanup) {
+          try { activeCleanup(); } catch (_) {}
+          activeCleanup = null;
+        }
+        if (rtcPc) {
+          try { rtcPc.close(); } catch (_) {}
+          rtcPc = null;
+        }
 
-        openScreenBtn.classList.add("hidden");
-        downloadAgainBtn.classList.add("hidden");
-        progressFill.classList.remove("done");
-        setProgress(0);
+        activeChannel = channelId;
+        sessionCode = generateSessionCode(channelId);
+        resetTransferUI();
+        transferCard.classList.add("hidden");
 
-        activeCodePill.textContent = code;
-        fileNameEl.textContent = "Gönderici ile bağlantı kuruluyor...";
-        fileMetaEl.textContent = "-";
-        setStatus("Bağlanılıyor...", "");
+        codeDisplay.textContent = sessionCode;
+        channelLabel.textContent = CHANNEL_NAMES[channelId] || ("Kanal " + channelId);
+        renderQRCode(sessionCode);
+        setStatus("Bağlantı için hazır", "");
 
-        entryView.classList.add("hidden");
-        receiveView.classList.remove("hidden");
+        if (channelId === 0 || channelId === 1) {
+          startPeerJSReceiver(channelId, sessionCode);
+        } else if (channelId === 2 || channelId === 3 || channelId === 4) {
+          startMQTTReceiver(channelId, sessionCode);
+        } else if (channelId === 5) {
+          startGunReceiver(sessionCode);
+        } else {
+          startCloudNotificationReceiver(channelId, sessionCode);
+        }
+      }
 
+      /* --- Kanal 0 & 1: PeerJS Alıcı --- */
+      function startPeerJSReceiver(channelId, code) {
+        const peerId = "fatih-k" + channelId + "-" + code;
+        const config = channelId === 1 ? {
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" },
+            { urls: "stun:stun.cloudflare.com:3478" }
+          ]
+        } : undefined;
+
+        let peer;
         try {
-          peer = new Peer({
-            config: {
-              iceServers: [
-                { urls: "stun:stun.l.google.com:19302" },
-                { urls: "stun:stun1.l.google.com:19302" }
-              ]
-            }
-          });
-        } catch (err) {
-          showReceiveError("Bağlantı altyapısı başlatılamadı. İnternet erişiminizi kontrol edin.");
+          peer = config ? new Peer(peerId, { config: config }) : new Peer(peerId);
+        } catch (e) {
+          handleChannelFailure("Eşler arası bağlantı başlatılamadı.");
           return;
         }
 
-        connectTimer = setTimeout(function () {
-          if (!conn || !conn.open) {
-            showReceiveError("Bağlantı zaman aşımına uğradı. Kodun doğru olduğundan ve telefon ekranının açık kaldığından emin olun.");
-          }
-        }, CONNECT_TIMEOUT_MS);
-
         peer.on("open", function () {
-          conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+          setStatus("Gönderici bekleniyor", "");
+        });
 
-          conn.on("open", function () {
-            if (connectTimer) {
-              clearTimeout(connectTimer);
-              connectTimer = null;
+        peer.on("connection", function (conn) {
+          transferCard.classList.remove("hidden");
+          setStatus("Telefon bağlandı", "");
+          fileNameEl.textContent = "Dosya bilgisi alınıyor...";
+
+          conn.on("data", function (data) {
+            if (data && typeof data === "object" && !(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data) && !(data instanceof Blob)) {
+              if (data.type === "meta") {
+                fileMeta = { name: data.name, size: Number(data.size) || 0, mime: data.mime || "application/octet-stream" };
+                receiveChunks = [];
+                receivedBytes = 0;
+                fileNameEl.textContent = fileMeta.name;
+                fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+                setStatus("Dosya alınıyor...", "");
+                if (fileMeta.size === 0) {
+                  try { conn.send({ type: "done" }); } catch (_) {}
+                  finishWithBlob(new Blob([]), fileMeta);
+                }
+                return;
+              }
+              if (data.type === "eof" && fileMeta) {
+                try { conn.send({ type: "done" }); } catch (_) {}
+                finishWithBlob(new Blob(receiveChunks, { type: fileMeta.mime }), fileMeta);
+                return;
+              }
             }
-            setStatus("Bağlandı, dosya bekleniyor...", "");
-          });
 
-          conn.on("data", handleIncomingData);
+            if (!fileMeta || transferComplete) return;
+            let size = 0;
+            if (data instanceof ArrayBuffer) {
+              receiveChunks.push(data);
+              size = data.byteLength;
+            } else if (ArrayBuffer.isView(data)) {
+              receiveChunks.push(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+              size = data.byteLength;
+            } else if (data instanceof Blob) {
+              receiveChunks.push(data);
+              size = data.size;
+            }
+            if (size > 0) {
+              receivedBytes += size;
+              const pct = fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100;
+              setProgress(pct, "Alınıyor...");
+              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+            }
+          });
 
           conn.on("close", function () {
-            if (!transferDone) {
-              showReceiveError("Gönderici ile bağlantı kesildi. Lütfen yeniden deneyin.");
-            }
-          });
-
-          conn.on("error", function () {
-            if (!transferDone) {
-              showReceiveError("Veri aktarımı sırasında bir hata oluştu.");
+            if (!transferComplete && receivedBytes > 0) {
+              handleChannelFailure("Aktarım tamamlanmadan bağlantı kesildi.");
             }
           });
         });
 
-        peer.on("error", function (err) {
-          if (connectTimer) {
-            clearTimeout(connectTimer);
-            connectTimer = null;
-          }
-          if (err && err.type === "peer-unavailable") {
-            showReceiveError("Bu koda sahip aktif bir gönderici bulunamadı. Kodu kontrol edip yeniden deneyin.");
-            return;
-          }
-          if (err && err.type === "network") {
-            showReceiveError("Ağ bağlantısı kurulamadı. Akıllı tahtanın internet bağlantısını kontrol edin.");
-            return;
-          }
-          showReceiveError("Göndericiye bağlanılamadı. Lütfen yeniden deneyin.");
+        peer.on("error", function () {
+          handleChannelFailure("Bu kanalda bağlantı hatası oluştu.");
         });
+
+        activeCleanup = function () {
+          try { peer.destroy(); } catch (_) {}
+        };
       }
 
-      // Dokunmatik Tuş Takımı Olayları
-      document.querySelectorAll(".key-btn[data-key]").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          appendDigit(btn.getAttribute("data-key"));
+      /* --- Kanal 2, 3, 4: MQTT (WSS) + Hibrit WebRTC Sinyalleşme Alıcı --- */
+      function startMQTTReceiver(channelId, code) {
+        const brokerUrl = MQTT_BROKERS[channelId];
+        const topicIn = "fatih-aktar/k" + channelId + "/" + code + "/to-board";
+        const topicOut = "fatih-aktar/k" + channelId + "/" + code + "/to-phone";
+
+        let client;
+        try {
+          client = mqtt.connect(brokerUrl, { connectTimeout: 6000 });
+        } catch (e) {
+          handleChannelFailure("Güvenli soket bağlantısı kurulamadı.");
+          return;
+        }
+
+        client.on("connect", function () {
+          client.subscribe(topicIn);
+          setStatus("Gönderici bekleniyor", "");
         });
-      });
 
-      deleteKey.addEventListener("click", removeDigit);
+        client.on("message", async function (_topic, payload) {
+          let msg;
+          try {
+            msg = JSON.parse(payload.toString());
+          } catch (_) {
+            return;
+          }
 
-      connectKey.addEventListener("click", function () {
-        if (enteredCode.length === 6) {
-          startConnection(enteredCode);
+          if (msg.type === "meta") {
+            transferCard.classList.remove("hidden");
+            fileMeta = { name: msg.name, size: Number(msg.size) || 0, mime: msg.mime || "application/octet-stream" };
+            totalExpectedChunks = Number(msg.totalChunks) || 0;
+            chunkMap = {};
+            receivedBytes = 0;
+            fileNameEl.textContent = fileMeta.name;
+            fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+            setStatus("Dosya alınıyor...", "");
+            client.publish(topicOut, JSON.stringify({ type: "ready" }));
+          } else if (msg.type === "chunk" && fileMeta && !transferComplete) {
+            if (!(msg.idx in chunkMap)) {
+              const bytes = base64ToUint8Array(msg.data);
+              chunkMap[msg.idx] = bytes;
+              receivedBytes += bytes.byteLength;
+              const pct = fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100;
+              setProgress(pct, "Alınıyor...");
+              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+            }
+            if (Object.keys(chunkMap).length >= totalExpectedChunks && totalExpectedChunks > 0) {
+              const ordered = [];
+              for (let i = 0; i < totalExpectedChunks; i++) {
+                ordered.push(chunkMap[i]);
+              }
+              client.publish(topicOut, JSON.stringify({ type: "done" }));
+              finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
+            }
+          } else if (msg.type === "eof" && fileMeta && !transferComplete) {
+            const ordered = [];
+            for (let i = 0; i < totalExpectedChunks; i++) {
+              if (chunkMap[i]) ordered.push(chunkMap[i]);
+            }
+            client.publish(topicOut, JSON.stringify({ type: "done" }));
+            finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
+          } else if (msg.type === "rtc-offer") {
+            setupWebRTCViaSignaling(msg.sdp, function (outMsg) {
+              client.publish(topicOut, JSON.stringify(outMsg));
+            });
+          } else if (msg.type === "rtc-ice" && rtcPc && msg.candidate) {
+            try { await rtcPc.addIceCandidate(msg.candidate); } catch (_) {}
+          }
+        });
+
+        client.on("error", function () {
+          handleChannelFailure("Soket sunucusuna ulaşılamadı.");
+        });
+
+        activeCleanup = function () {
+          try { client.end(true); } catch (_) {}
+        };
+      }
+
+      async function setupWebRTCViaSignaling(offerSdp, sendSignal) {
+        if (rtcPc) {
+          try { rtcPc.close(); } catch (_) {}
         }
-      });
+        rtcPc = new RTCPeerConnection({
+          iceServers: [
+            { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun.cloudflare.com:3478" }
+          ]
+        });
 
-      // Fiziksel Klavye ve Yapıştırma Desteği
-      document.addEventListener("keydown", function (e) {
-        if (receiveView && !receiveView.classList.contains("hidden")) return;
-        if (e.key >= "0" && e.key <= "9") {
-          e.preventDefault();
-          appendDigit(e.key);
-        } else if (e.key === "Backspace" || e.key === "Delete") {
-          e.preventDefault();
-          removeDigit();
-        } else if (e.key === "Enter" && enteredCode.length === 6) {
-          e.preventDefault();
-          startConnection(enteredCode);
-        }
-      });
+        rtcPc.onicecandidate = function (e) {
+          if (e.candidate) {
+            sendSignal({ type: "rtc-ice", candidate: e.candidate });
+          }
+        };
 
-      document.addEventListener("paste", function (e) {
-        if (!entryView || entryView.classList.contains("hidden")) return;
-        const text = (e.clipboardData || window.clipboardData).getData("text") || "";
-        const digits = text.replace(/\D/g, "").slice(0, 6);
-        if (digits.length > 0) {
-          e.preventDefault();
-          enteredCode = digits;
-          renderSlots();
-          if (enteredCode.length === 6) {
-            startConnection(enteredCode);
+        rtcPc.ondatachannel = function (event) {
+          const dc = event.channel;
+          dc.binaryType = "arraybuffer";
+          transferCard.classList.remove("hidden");
+          setStatus("Doğrudan veri kanalı açıldı", "");
+
+          dc.onmessage = function (ev) {
+            if (typeof ev.data === "string") {
+              const msg = JSON.parse(ev.data);
+              if (msg.type === "meta") {
+                fileMeta = { name: msg.name, size: Number(msg.size) || 0, mime: msg.mime || "application/octet-stream" };
+                receiveChunks = [];
+                receivedBytes = 0;
+                fileNameEl.textContent = fileMeta.name;
+                fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+              } else if (msg.type === "eof" && fileMeta) {
+                try { dc.send(JSON.stringify({ type: "done" })); } catch (_) {}
+                finishWithBlob(new Blob(receiveChunks, { type: fileMeta.mime }), fileMeta);
+              }
+            } else if (fileMeta && !transferComplete) {
+              receiveChunks.push(ev.data);
+              receivedBytes += ev.data.byteLength;
+              const pct = fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100;
+              setProgress(pct, "Doğrudan alınıyor...");
+              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+            }
+          };
+        };
+
+        await rtcPc.setRemoteDescription(offerSdp);
+        const answer = await rtcPc.createAnswer();
+        await rtcPc.setLocalDescription(answer);
+        sendSignal({ type: "rtc-answer", sdp: rtcPc.localDescription });
+      }
+
+      /* --- Kanal 5: Gun.js Dağıtık Röle Alıcı --- */
+      function startGunReceiver(code) {
+        const gun = Gun({ peers: GUN_PEERS });
+        const node = gun.get("fatih-aktar-k5-" + code);
+        let active = true;
+
+        setStatus("Gönderici bekleniyor", "");
+
+        node.get("meta").on(function (data) {
+          if (!active || !data || !data.name) return;
+          if (!fileMeta) {
+            transferCard.classList.remove("hidden");
+            fileMeta = { name: data.name, size: Number(data.size) || 0, mime: data.mime || "application/octet-stream" };
+            totalExpectedChunks = Number(data.totalChunks) || 0;
+            chunkMap = {};
+            receivedBytes = 0;
+            fileNameEl.textContent = fileMeta.name;
+            fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+            setStatus("Dağıtık ağdan alınıyor...", "");
+          }
+        });
+
+        node.get("chunks").map().on(function (val, idx) {
+          if (!active || !fileMeta || transferComplete || !val) return;
+          const numIdx = Number(idx);
+          if (!(numIdx in chunkMap)) {
+            const bytes = base64ToUint8Array(val);
+            chunkMap[numIdx] = bytes;
+            receivedBytes += bytes.byteLength;
+            const pct = fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100;
+            setProgress(pct, "Alınıyor...");
+            fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+
+            if (totalExpectedChunks > 0 && Object.keys(chunkMap).length >= totalExpectedChunks) {
+              const ordered = [];
+              for (let i = 0; i < totalExpectedChunks; i++) {
+                ordered.push(chunkMap[i]);
+              }
+              node.get("ack").put({ done: true, ts: Date.now() });
+              finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
+            }
+          }
+        });
+
+        activeCleanup = function () {
+          active = false;
+        };
+      }
+
+      /* --- Kanal 6, 7, 8, 9: Bulut API + Bildirim Kanalı Alıcı --- */
+      function startCloudNotificationReceiver(channelId, code) {
+        const notifyTopic = "fatih-aktar/notify/" + code;
+        const clients = [];
+        let handled = false;
+
+        function onNotifyMessage(msg) {
+          if (!msg || typeof msg !== "object") return;
+          if (msg.type === "cloud-progress") {
+            transferCard.classList.remove("hidden");
+            fileNameEl.textContent = msg.name || "Dosya yükleniyor...";
+            fileSizeEl.textContent = formatBytes(msg.size || 0);
+            setStatus("Telefon buluta yüklüyor...", "");
+            setProgress(msg.percent || 0, "Telefondan Yükleniyor...");
+          } else if (msg.type === "cloud-ready" && msg.url && !handled) {
+            handled = true;
+            transferCard.classList.remove("hidden");
+            fileMeta = {
+              name: msg.name || "dosya",
+              size: Number(msg.size) || 0,
+              mime: msg.mime || "application/octet-stream"
+            };
+            fileNameEl.textContent = fileMeta.name;
+            fileSizeEl.textContent = formatBytes(fileMeta.size);
+            downloadFromCloudUrl(msg.url, fileMeta);
           }
         }
-      });
 
-      retryBtn.addEventListener("click", function () {
-        if (enteredCode.length === 6) {
-          startConnection(enteredCode);
+        [2, 3, 4].forEach(function (idx) {
+          try {
+            const c = mqtt.connect(MQTT_BROKERS[idx], { connectTimeout: 5000 });
+            c.on("connect", function () {
+              c.subscribe(notifyTopic);
+            });
+            c.on("message", function (_t, payload) {
+              try {
+                onNotifyMessage(JSON.parse(payload.toString()));
+              } catch (_) {}
+            });
+            clients.push(c);
+          } catch (_) {}
+        });
+
+        const gun = Gun({ peers: GUN_PEERS });
+        gun.get("fatih-aktar-notify-" + code).on(function (data) {
+          if (data && data.payload) {
+            try {
+              onNotifyMessage(JSON.parse(data.payload));
+            } catch (_) {}
+          }
+        });
+
+        setStatus("Gönderici bekleniyor", "");
+
+        activeCleanup = function () {
+          clients.forEach(function (c) {
+            try { c.end(true); } catch (_) {}
+          });
+        };
+      }
+
+      async function downloadFromCloudUrl(url, meta) {
+        setStatus("Tahtaya indiriliyor...", "");
+        setProgress(10, "İndiriliyor...");
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("HTTP hatası");
+
+          const contentLength = Number(response.headers.get("content-length")) || meta.size || 0;
+          if (response.body && response.body.getReader) {
+            const reader = response.body.getReader();
+            const chunks = [];
+            let loaded = 0;
+            while (true) {
+              const result = await reader.read();
+              if (result.done) break;
+              chunks.push(result.value);
+              loaded += result.value.byteLength;
+              if (contentLength > 0) {
+                setProgress((loaded / contentLength) * 100, "İndiriliyor...");
+              }
+            }
+            const blob = new Blob(chunks, { type: meta.mime });
+            finishWithBlob(blob, meta);
+          } else {
+            const blob = await response.blob();
+            finishWithBlob(blob, meta);
+          }
+        } catch (_) {
+          // Tarayıcı çapraz kaynak kısıtlaması durumunda doğrudan indirme bağlantısı aç
+          setProgress(100, "Hazır");
+          progressFill.classList.add("done");
+          setStatus("Dosya hazır", "success");
+          triggerDownload(url, meta.name);
+          currentBlobUrl = url;
+          downloadAgainBtn.classList.remove("hidden");
+          newSessionBtn.classList.remove("hidden");
+          if (isPreviewable(meta)) {
+            openScreenBtn.classList.remove("hidden");
+          }
         }
+      }
+
+      /* ---------------- BUTON OLAYLARI ---------------- */
+      switchChannelBtn.addEventListener("click", function () {
+        switchToNextChannel();
       });
 
-      newCodeBtn.addEventListener("click", function () {
-        cleanupPeer();
-        revokeBlobUrl();
-        enteredCode = "";
-        renderSlots();
-        receiveView.classList.add("hidden");
-        entryView.classList.remove("hidden");
+      newSessionBtn.addEventListener("click", function () {
+        activateChannel(activeChannel !== null ? activeChannel : 0);
       });
 
       downloadAgainBtn.addEventListener("click", function () {
@@ -875,7 +1236,6 @@
         const kind = isPreviewable(fileMeta);
         viewerTitle.textContent = fileMeta.name;
         viewerBody.innerHTML = "";
-
         if (kind === "pdf") {
           const frame = document.createElement("iframe");
           frame.src = currentBlobUrl;
@@ -886,7 +1246,6 @@
           img.alt = fileMeta.name;
           viewerBody.appendChild(img);
         }
-
         viewerOverlay.classList.remove("hidden");
         if (viewerOverlay.requestFullscreen) {
           viewerOverlay.requestFullscreen().catch(function () {});
@@ -902,11 +1261,11 @@
       });
 
       window.addEventListener("beforeunload", function () {
-        cleanupPeer();
-        revokeBlobUrl();
+        if (activeCleanup) activeCleanup();
+        revokeBlob();
       });
 
-      renderSlots();
+      discoverAndStart();
     })();
   </script>
 </body>
