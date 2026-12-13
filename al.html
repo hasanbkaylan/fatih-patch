@@ -6,7 +6,7 @@
   <title>Dosya Al — Akıllı Tahta</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.7.2/lib/nostr.bundle.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     :root {
@@ -79,7 +79,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 24px 80px;
+      padding: 24px 24px 84px;
     }
 
     .board-container {
@@ -155,7 +155,7 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 20px;
+      gap: 18px;
     }
 
     .code-panel {
@@ -166,8 +166,7 @@
       font-size: 1.1rem;
       font-weight: 700;
       color: var(--md-on-surface-variant);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
 
     .huge-code {
@@ -194,6 +193,12 @@
       font-weight: 600;
     }
 
+    .probe-summary {
+      font-size: 0.85rem;
+      color: var(--md-on-surface-variant);
+      font-weight: 600;
+    }
+
     .qr-panel {
       align-items: center;
       text-align: center;
@@ -216,10 +221,6 @@
       font-weight: 600;
       color: var(--md-on-surface-variant);
       max-width: 240px;
-    }
-
-    .transfer-card {
-      gap: 18px;
     }
 
     .file-info-box {
@@ -326,13 +327,13 @@
       right: 18px;
       bottom: 18px;
       z-index: 100;
-      min-height: 44px;
-      padding: 10px 18px;
+      min-height: 46px;
+      padding: 10px 20px;
       border-radius: var(--radius-pill);
       border: 1px solid var(--md-outline-variant);
       background-color: var(--md-surface-container);
       color: var(--md-on-surface);
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       font-weight: 700;
       box-shadow: var(--shadow);
       cursor: pointer;
@@ -346,7 +347,6 @@
       display: none !important;
     }
 
-    /* Tam Ekran Önizleme */
     .viewer-overlay {
       position: fixed;
       inset: 0;
@@ -424,9 +424,10 @@
 
     <section class="main-grid">
       <div class="card code-panel">
-        <div class="code-caption">6 Haneli Oturum Kodu</div>
+        <div class="code-caption">6 HANELİ OTURUM KODU</div>
         <div id="codeDisplay" class="huge-code">------</div>
         <div id="channelLabel" class="channel-pill">Uygun kanal seçiliyor...</div>
+        <div id="probeSummary" class="probe-summary"></div>
       </div>
 
       <div class="card qr-panel">
@@ -435,7 +436,7 @@
       </div>
     </section>
 
-    <section id="transferCard" class="card transfer-card hidden">
+    <section id="transferCard" class="card hidden">
       <div class="file-info-box">
         <div id="fileName" class="file-name">Dosya bekleniyor...</div>
         <div id="fileSize" class="file-size">-</div>
@@ -474,40 +475,35 @@
   <script>
     (function () {
       const PROBE_TIMEOUT_MS = 3000;
+
       const CHANNEL_NAMES = {
         0: "Kanal 0 • Doğrudan Eşler Arası (Ana Sunucu)",
         1: "Kanal 1 • Doğrudan Eşler Arası (Çoklu Yönlendirme)",
-        2: "Kanal 2 • Güvenli Soket Kanalı (Ağ 1)",
-        3: "Kanal 3 • Güvenli Soket Kanalı (Ağ 2)",
-        4: "Kanal 4 • Güvenli Soket Kanalı (Ağ 3)",
-        5: "Kanal 5 • Dağıtık Röle Ağı",
-        6: "Kanal 6 • Geçici Bulut Aktarımı 1",
-        7: "Kanal 7 • Tek Seferlik Bulut Aktarımı",
-        8: "Kanal 8 • Geçici Bulut Aktarımı 2",
-        9: "Kanal 9 • Geçici Bulut Aktarımı 3"
+        2: "Kanal 2 • 443 Portlu Güvenli Bildirim Ağı",
+        3: "Kanal 3 • Güvenli Soket Kanalı (Ağ 1)",
+        4: "Kanal 4 • Güvenli Soket Kanalı (Ağ 2)",
+        5: "Kanal 5 • 443 Portlu Röle Ağı 1",
+        6: "Kanal 6 • Geçici Bulut Aktarımı",
+        7: "Kanal 7 • 443 Portlu Doğrudan Bulut Aktarımı",
+        8: "Kanal 8 • 443 Portlu Röle Ağı 2",
+        9: "Kanal 9 • 443 Portlu Röle Ağı 3"
       };
 
       const MQTT_BROKERS = {
-        2: "wss://broker.emqx.io:8084/mqtt",
-        3: "wss://broker.hivemq.com:8884/mqtt",
-        4: "wss://test.mosquitto.org:8081"
+        3: "wss://broker.emqx.io:8084/mqtt",
+        4: "wss://broker.hivemq.com:8884/mqtt"
       };
 
-      const CLOUD_ENDPOINTS = {
-        6: "https://tmpfiles.org/api/v1/upload",
-        7: "https://file.io",
-        8: "https://uguu.se/upload.php",
-        9: "https://litterbox.catbox.moe/resources/internals/api.php"
+      const NOSTR_RELAYS = {
+        5: "wss://relay.damus.io",
+        8: "wss://nos.lol",
+        9: "wss://relay.primal.net"
       };
-
-      const GUN_PEERS = [
-        "https://gun-manhattan.herokuapp.com/gun",
-        "https://relay.peer.ooo/gun"
-      ];
 
       const statusChip = document.getElementById("statusChip");
       const codeDisplay = document.getElementById("codeDisplay");
       const channelLabel = document.getElementById("channelLabel");
+      const probeSummary = document.getElementById("probeSummary");
       const qrBox = document.getElementById("qrBox");
       const transferCard = document.getElementById("transferCard");
       const fileNameEl = document.getElementById("fileName");
@@ -564,6 +560,15 @@
         progressFill.style.width = clamped + "%";
         percentText.textContent = "%" + clamped;
         if (label) progressLabel.textContent = label;
+      }
+
+      function updateProbeSummary() {
+        if (workingChannels.size === 0) {
+          probeSummary.textContent = "";
+          return;
+        }
+        const list = Array.from(workingChannels).sort(function (a, b) { return a - b; });
+        probeSummary.textContent = "Erişilebilir kanallar: " + list.join(", ");
       }
 
       function renderQRCode(code) {
@@ -660,8 +665,8 @@
         transferCard.classList.remove("hidden");
         setStatus("Alternatif kanala geçiliyor...", "error");
         setTimeout(function () {
-          switchToNextChannel();
-        }, 1200);
+          switchToNextChannel(false);
+        }, 1000);
       }
 
       /* ---------------- 10 KANALLI PARALEL TEST ---------------- */
@@ -690,12 +695,26 @@
           p.on("open", function () {
             try { p.destroy(); } catch (_) {}
             workingChannels.add(channelId);
+            updateProbeSummary();
             resolve(channelId);
           });
           p.on("error", function (err) {
             try { p.destroy(); } catch (_) {}
             reject(err);
           });
+        }), PROBE_TIMEOUT_MS);
+      }
+
+      function probeNtfy(channelId) {
+        return withTimeout(new Promise(function (resolve, reject) {
+          fetch("https://ntfy.sh/v1/health")
+            .then(function (r) {
+              if (!r.ok) throw new Error("hata");
+              workingChannels.add(channelId);
+              updateProbeSummary();
+              resolve(channelId);
+            })
+            .catch(reject);
         }), PROBE_TIMEOUT_MS);
       }
 
@@ -714,6 +733,7 @@
           client.on("connect", function () {
             try { client.end(true); } catch (_) {}
             workingChannels.add(channelId);
+            updateProbeSummary();
             resolve(channelId);
           });
           client.on("error", function (err) {
@@ -723,35 +743,37 @@
         }), PROBE_TIMEOUT_MS);
       }
 
-      function probeGun(channelId) {
+      function probeNostr(channelId, relayUrl) {
         return withTimeout(new Promise(function (resolve, reject) {
-          if (typeof Gun === "undefined") return reject(new Error("yok"));
-          const controller = new AbortController();
-          fetch(GUN_PEERS[0].replace("/gun", ""), { mode: "no-cors", signal: controller.signal })
-            .then(function () {
-              workingChannels.add(channelId);
-              resolve(channelId);
-            })
-            .catch(reject);
+          if (typeof NostrTools === "undefined") return reject(new Error("yok"));
+          let ws;
+          try {
+            ws = new WebSocket(relayUrl);
+          } catch (e) {
+            return reject(e);
+          }
+          ws.onopen = function () {
+            try { ws.close(); } catch (_) {}
+            workingChannels.add(channelId);
+            updateProbeSummary();
+            resolve(channelId);
+          };
+          ws.onerror = function (err) {
+            try { ws.close(); } catch (_) {}
+            reject(err);
+          };
         }), PROBE_TIMEOUT_MS);
       }
 
-      function probeCloud(channelId, url) {
+      function probeTmpfiles(channelId) {
         return withTimeout(new Promise(function (resolve, reject) {
-          const controller = new AbortController();
-          fetch(url, { method: "HEAD", mode: "no-cors", signal: controller.signal })
+          fetch("https://tmpfiles.org/api/v1/upload", { method: "OPTIONS" })
             .then(function () {
               workingChannels.add(channelId);
+              updateProbeSummary();
               resolve(channelId);
             })
-            .catch(function () {
-              fetch(url, { method: "GET", mode: "no-cors", signal: controller.signal })
-                .then(function () {
-                  workingChannels.add(channelId);
-                  resolve(channelId);
-                })
-                .catch(reject);
-            });
+            .catch(reject);
         }), PROBE_TIMEOUT_MS);
       }
 
@@ -765,14 +787,14 @@
               { urls: "stun:stun.cloudflare.com:3478" }
             ]
           }),
-          probeMQTT(2, MQTT_BROKERS[2]),
+          probeNtfy(2),
           probeMQTT(3, MQTT_BROKERS[3]),
           probeMQTT(4, MQTT_BROKERS[4]),
-          probeGun(5),
-          probeCloud(6, CLOUD_ENDPOINTS[6]),
-          probeCloud(7, CLOUD_ENDPOINTS[7]),
-          probeCloud(8, CLOUD_ENDPOINTS[8]),
-          probeCloud(9, CLOUD_ENDPOINTS[9])
+          probeNostr(5, NOSTR_RELAYS[5]),
+          probeTmpfiles(6),
+          probeNtfy(7),
+          probeNostr(8, NOSTR_RELAYS[8]),
+          probeNostr(9, NOSTR_RELAYS[9])
         ];
       }
 
@@ -780,39 +802,48 @@
         setStatus("10 ağ kanalı test ediliyor...", "");
         const probes = buildProbes();
 
-        // Tüm testleri paralel çalıştır, ilk yanıt vereni hemen seç
         try {
           const firstWinner = await Promise.any(probes);
           if (!blacklistedChannels.has(firstWinner)) {
             activateChannel(firstWinner);
           } else {
-            switchToNextChannel();
+            switchToNextChannel(false);
           }
         } catch (_) {
-          // Tüm testler 3 sn içinde yanıt veremezse sırayla 2. veya 6. kanalı dene
-          setStatus("Doğrudan yanıt alınamadı, yedek kanal deneniyor...", "error");
+          setStatus("Doğrudan yanıt gecikti, 443 portlu kanal açılıyor...", "");
           activateChannel(2);
         }
       }
 
-      function switchToNextChannel() {
-        const candidates = [];
-        for (const ch of workingChannels) {
-          if (!blacklistedChannels.has(ch) && ch !== activeChannel) {
-            candidates.push(ch);
-          }
+      function switchToNextChannel(isManual) {
+        if (isManual && activeChannel !== null) {
+          blacklistedChannels.add(activeChannel);
         }
-        for (let i = 0; i <= 9; i++) {
-          if (!blacklistedChannels.has(i) && i !== activeChannel && !candidates.includes(i)) {
-            candidates.push(i);
-          }
-        }
-        if (candidates.length === 0) {
-          blacklistedChannels.clear();
-          discoverAndStart();
+
+        // Önce çalışan ve kara listede olmayan kanallardan seç
+        const workingCandidates = Array.from(workingChannels).filter(function (ch) {
+          return !blacklistedChannels.has(ch) && ch !== activeChannel;
+        });
+
+        if (workingCandidates.length > 0) {
+          activateChannel(workingCandidates[0]);
           return;
         }
-        activateChannel(candidates[0]);
+
+        // Çalışanlar tükendiyse kalan kanalları sırayla (0..9) dene
+        const start = activeChannel === null ? 0 : (activeChannel + 1) % 10;
+        for (let offset = 0; offset < 10; offset++) {
+          const candidate = (start + offset) % 10;
+          if (!blacklistedChannels.has(candidate) && candidate !== activeChannel) {
+            activateChannel(candidate);
+            return;
+          }
+        }
+
+        // Tüm kanallar gezildiyse kara listeyi sıfırla ve baştan dön
+        blacklistedChannels.clear();
+        const next = activeChannel === null ? 0 : (activeChannel + 1) % 10;
+        activateChannel(next);
       }
 
       /* ---------------- KANAL OTURUM YÖNETİMİ ---------------- */
@@ -838,16 +869,18 @@
 
         if (channelId === 0 || channelId === 1) {
           startPeerJSReceiver(channelId, sessionCode);
-        } else if (channelId === 2 || channelId === 3 || channelId === 4) {
+        } else if (channelId === 2 || channelId === 7) {
+          startNtfyReceiver(channelId, sessionCode);
+        } else if (channelId === 3 || channelId === 4) {
           startMQTTReceiver(channelId, sessionCode);
-        } else if (channelId === 5) {
-          startGunReceiver(sessionCode);
-        } else {
-          startCloudNotificationReceiver(channelId, sessionCode);
+        } else if (channelId === 5 || channelId === 8 || channelId === 9) {
+          startNostrReceiver(channelId, sessionCode);
+        } else if (channelId === 6) {
+          startTmpfilesReceiver(sessionCode);
         }
       }
 
-      /* --- Kanal 0 & 1: PeerJS Alıcı --- */
+      /* --- Kanal 0 & 1: PeerJS --- */
       function startPeerJSReceiver(channelId, code) {
         const peerId = "fatih-k" + channelId + "-" + code;
         const config = channelId === 1 ? {
@@ -933,92 +966,15 @@
         };
       }
 
-      /* --- Kanal 2, 3, 4: MQTT (WSS) + Hibrit WebRTC Sinyalleşme Alıcı --- */
-      function startMQTTReceiver(channelId, code) {
-        const brokerUrl = MQTT_BROKERS[channelId];
-        const topicIn = "fatih-aktar/k" + channelId + "/" + code + "/to-board";
-        const topicOut = "fatih-aktar/k" + channelId + "/" + code + "/to-phone";
-
-        let client;
-        try {
-          client = mqtt.connect(brokerUrl, { connectTimeout: 6000 });
-        } catch (e) {
-          handleChannelFailure("Güvenli soket bağlantısı kurulamadı.");
-          return;
-        }
-
-        client.on("connect", function () {
-          client.subscribe(topicIn);
-          setStatus("Gönderici bekleniyor", "");
-        });
-
-        client.on("message", async function (_topic, payload) {
-          let msg;
-          try {
-            msg = JSON.parse(payload.toString());
-          } catch (_) {
-            return;
-          }
-
-          if (msg.type === "meta") {
-            transferCard.classList.remove("hidden");
-            fileMeta = { name: msg.name, size: Number(msg.size) || 0, mime: msg.mime || "application/octet-stream" };
-            totalExpectedChunks = Number(msg.totalChunks) || 0;
-            chunkMap = {};
-            receivedBytes = 0;
-            fileNameEl.textContent = fileMeta.name;
-            fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
-            setStatus("Dosya alınıyor...", "");
-            client.publish(topicOut, JSON.stringify({ type: "ready" }));
-          } else if (msg.type === "chunk" && fileMeta && !transferComplete) {
-            if (!(msg.idx in chunkMap)) {
-              const bytes = base64ToUint8Array(msg.data);
-              chunkMap[msg.idx] = bytes;
-              receivedBytes += bytes.byteLength;
-              const pct = fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100;
-              setProgress(pct, "Alınıyor...");
-              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
-            }
-            if (Object.keys(chunkMap).length >= totalExpectedChunks && totalExpectedChunks > 0) {
-              const ordered = [];
-              for (let i = 0; i < totalExpectedChunks; i++) {
-                ordered.push(chunkMap[i]);
-              }
-              client.publish(topicOut, JSON.stringify({ type: "done" }));
-              finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
-            }
-          } else if (msg.type === "eof" && fileMeta && !transferComplete) {
-            const ordered = [];
-            for (let i = 0; i < totalExpectedChunks; i++) {
-              if (chunkMap[i]) ordered.push(chunkMap[i]);
-            }
-            client.publish(topicOut, JSON.stringify({ type: "done" }));
-            finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
-          } else if (msg.type === "rtc-offer") {
-            setupWebRTCViaSignaling(msg.sdp, function (outMsg) {
-              client.publish(topicOut, JSON.stringify(outMsg));
-            });
-          } else if (msg.type === "rtc-ice" && rtcPc && msg.candidate) {
-            try { await rtcPc.addIceCandidate(msg.candidate); } catch (_) {}
-          }
-        });
-
-        client.on("error", function () {
-          handleChannelFailure("Soket sunucusuna ulaşılamadı.");
-        });
-
-        activeCleanup = function () {
-          try { client.end(true); } catch (_) {}
-        };
-      }
-
-      async function setupWebRTCViaSignaling(offerSdp, sendSignal) {
+      /* --- Ortak WebRTC Veri Kanalı Alıcısı --- */
+      async function setupWebRTCReceiver(offerSdp, sendSignal) {
         if (rtcPc) {
           try { rtcPc.close(); } catch (_) {}
         }
         rtcPc = new RTCPeerConnection({
           iceServers: [
             { urls: "stun:stun.l.google.com:19302" },
+            { urls: "stun:stun1.l.google.com:19302" },
             { urls: "stun:stun.cloudflare.com:3478" }
           ]
         });
@@ -1064,161 +1020,331 @@
         sendSignal({ type: "rtc-answer", sdp: rtcPc.localDescription });
       }
 
-      /* --- Kanal 5: Gun.js Dağıtık Röle Alıcı --- */
-      function startGunReceiver(code) {
-        const gun = Gun({ peers: GUN_PEERS });
-        const node = gun.get("fatih-aktar-k5-" + code);
-        let active = true;
+      /* --- Kanal 2 & 7: ntfy.sh (Port 443 WebSocket + Doğrudan Dosya) --- */
+      function startNtfyReceiver(channelId, code) {
+        const topicIn = "fatih-aktar-in-" + code;
+        const topicOut = "fatih-aktar-out-" + code;
+        let ws;
 
-        setStatus("Gönderici bekleniyor", "");
+        function sendNtfy(obj) {
+          fetch("https://ntfy.sh/" + topicOut, {
+            method: "POST",
+            body: JSON.stringify(obj)
+          }).catch(function () {});
+        }
 
-        node.get("meta").on(function (data) {
-          if (!active || !data || !data.name) return;
-          if (!fileMeta) {
+        try {
+          ws = new WebSocket("wss://ntfy.sh/" + topicIn + "/ws");
+        } catch (e) {
+          handleChannelFailure("443 portlu bildirim ağına bağlanılamadı.");
+          return;
+        }
+
+        ws.onopen = function () {
+          setStatus("Gönderici bekleniyor", "");
+        };
+
+        ws.onmessage = async function (ev) {
+          let wrapper;
+          try { wrapper = JSON.parse(ev.data); } catch (_) { return; }
+          if (wrapper.event !== "message") return;
+
+          if (wrapper.attachment && wrapper.attachment.url) {
             transferCard.classList.remove("hidden");
-            fileMeta = { name: data.name, size: Number(data.size) || 0, mime: data.mime || "application/octet-stream" };
-            totalExpectedChunks = Number(data.totalChunks) || 0;
+            const meta = {
+              name: wrapper.attachment.name || "dosya",
+              size: Number(wrapper.attachment.size) || 0,
+              mime: wrapper.attachment.type || "application/octet-stream"
+            };
+            fileNameEl.textContent = meta.name;
+            fileSizeEl.textContent = formatBytes(meta.size);
+            await downloadFromDirectUrl(wrapper.attachment.url, meta);
+            sendNtfy({ type: "done" });
+            return;
+          }
+
+          let msg;
+          try { msg = JSON.parse(wrapper.message); } catch (_) { return; }
+
+          if (msg.type === "ntfy-progress") {
+            transferCard.classList.remove("hidden");
+            fileNameEl.textContent = msg.name || "Dosya yükleniyor...";
+            fileSizeEl.textContent = formatBytes(msg.size || 0);
+            setStatus("Telefon gönderiyor...", "");
+            setProgress(msg.percent || 0, "Telefondan Yükleniyor...");
+          } else if (msg.type === "rtc-offer") {
+            await setupWebRTCReceiver(msg.sdp, sendNtfy);
+          } else if (msg.type === "rtc-ice" && rtcPc && msg.candidate) {
+            try { await rtcPc.addIceCandidate(msg.candidate); } catch (_) {}
+          } else if (msg.type === "meta") {
+            transferCard.classList.remove("hidden");
+            fileMeta = { name: msg.name, size: Number(msg.size) || 0, mime: msg.mime || "application/octet-stream" };
+            totalExpectedChunks = Number(msg.totalChunks) || 0;
             chunkMap = {};
             receivedBytes = 0;
             fileNameEl.textContent = fileMeta.name;
             fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
-            setStatus("Dağıtık ağdan alınıyor...", "");
-          }
-        });
-
-        node.get("chunks").map().on(function (val, idx) {
-          if (!active || !fileMeta || transferComplete || !val) return;
-          const numIdx = Number(idx);
-          if (!(numIdx in chunkMap)) {
-            const bytes = base64ToUint8Array(val);
-            chunkMap[numIdx] = bytes;
-            receivedBytes += bytes.byteLength;
-            const pct = fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100;
-            setProgress(pct, "Alınıyor...");
-            fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
-
-            if (totalExpectedChunks > 0 && Object.keys(chunkMap).length >= totalExpectedChunks) {
+          } else if (msg.type === "chunk" && fileMeta && !transferComplete) {
+            if (!(msg.idx in chunkMap)) {
+              const bytes = base64ToUint8Array(msg.data);
+              chunkMap[msg.idx] = bytes;
+              receivedBytes += bytes.byteLength;
+              setProgress(fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100, "Alınıyor...");
+              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+            }
+            if (Object.keys(chunkMap).length >= totalExpectedChunks && totalExpectedChunks > 0) {
               const ordered = [];
-              for (let i = 0; i < totalExpectedChunks; i++) {
-                ordered.push(chunkMap[i]);
-              }
-              node.get("ack").put({ done: true, ts: Date.now() });
+              for (let i = 0; i < totalExpectedChunks; i++) ordered.push(chunkMap[i]);
+              sendNtfy({ type: "done" });
               finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
             }
           }
-        });
+        };
+
+        ws.onerror = function () {
+          handleChannelFailure("443 portlu bildirim ağına erişilemedi.");
+        };
 
         activeCleanup = function () {
-          active = false;
+          try { ws.close(); } catch (_) {}
         };
       }
 
-      /* --- Kanal 6, 7, 8, 9: Bulut API + Bildirim Kanalı Alıcı --- */
-      function startCloudNotificationReceiver(channelId, code) {
-        const notifyTopic = "fatih-aktar/notify/" + code;
-        const clients = [];
+      /* --- Kanal 3 & 4: MQTT (EMQX / HiveMQ) --- */
+      function startMQTTReceiver(channelId, code) {
+        const brokerUrl = MQTT_BROKERS[channelId];
+        const topicIn = "fatih-aktar/k" + channelId + "/" + code + "/to-board";
+        const topicOut = "fatih-aktar/k" + channelId + "/" + code + "/to-phone";
+
+        let client;
+        try {
+          client = mqtt.connect(brokerUrl, { connectTimeout: 6000 });
+        } catch (e) {
+          handleChannelFailure("Güvenli soket bağlantısı kurulamadı.");
+          return;
+        }
+
+        client.on("connect", function () {
+          client.subscribe(topicIn);
+          setStatus("Gönderici bekleniyor", "");
+        });
+
+        client.on("message", async function (_topic, payload) {
+          let msg;
+          try { msg = JSON.parse(payload.toString()); } catch (_) { return; }
+
+          if (msg.type === "meta") {
+            transferCard.classList.remove("hidden");
+            fileMeta = { name: msg.name, size: Number(msg.size) || 0, mime: msg.mime || "application/octet-stream" };
+            totalExpectedChunks = Number(msg.totalChunks) || 0;
+            chunkMap = {};
+            receivedBytes = 0;
+            fileNameEl.textContent = fileMeta.name;
+            fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+            setStatus("Dosya alınıyor...", "");
+          } else if (msg.type === "chunk" && fileMeta && !transferComplete) {
+            if (!(msg.idx in chunkMap)) {
+              const bytes = base64ToUint8Array(msg.data);
+              chunkMap[msg.idx] = bytes;
+              receivedBytes += bytes.byteLength;
+              setProgress(fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100, "Alınıyor...");
+              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+            }
+            if (Object.keys(chunkMap).length >= totalExpectedChunks && totalExpectedChunks > 0) {
+              const ordered = [];
+              for (let i = 0; i < totalExpectedChunks; i++) ordered.push(chunkMap[i]);
+              client.publish(topicOut, JSON.stringify({ type: "done" }));
+              finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
+            }
+          } else if (msg.type === "rtc-offer") {
+            await setupWebRTCReceiver(msg.sdp, function (outMsg) {
+              client.publish(topicOut, JSON.stringify(outMsg));
+            });
+          } else if (msg.type === "rtc-ice" && rtcPc && msg.candidate) {
+            try { await rtcPc.addIceCandidate(msg.candidate); } catch (_) {}
+          }
+        });
+
+        client.on("error", function () {
+          handleChannelFailure("Soket sunucusuna ulaşılamadı.");
+        });
+
+        activeCleanup = function () {
+          try { client.end(true); } catch (_) {}
+        };
+      }
+
+      /* --- Kanal 5, 8, 9: Nostr Port-443 Röle Ağı --- */
+      function startNostrReceiver(channelId, code) {
+        const relayUrl = NOSTR_RELAYS[channelId];
+        const sk = NostrTools.generateSecretKey();
+        const roomTag = "fatih-k" + channelId + "-" + code;
+        let ws;
+
+        function publishNostr(obj) {
+          if (!ws || ws.readyState !== 1) return;
+          const ev = NostrTools.finalizeEvent({
+            kind: 25123,
+            created_at: Math.floor(Date.now() / 1000),
+            tags: [["t", roomTag], ["d", "board"]],
+            content: JSON.stringify(obj)
+          }, sk);
+          ws.send(JSON.stringify(["EVENT", ev]));
+        }
+
+        try {
+          ws = new WebSocket(relayUrl);
+        } catch (e) {
+          handleChannelFailure("443 portlu röleye bağlanılamadı.");
+          return;
+        }
+
+        ws.onopen = function () {
+          setStatus("Gönderici bekleniyor", "");
+          ws.send(JSON.stringify(["REQ", "sub-" + code, { kinds: [25123], "#t": [roomTag] }]));
+        };
+
+        ws.onmessage = async function (ev) {
+          let frame;
+          try { frame = JSON.parse(ev.data); } catch (_) { return; }
+          if (frame[0] !== "EVENT" || !frame[2]) return;
+          const eventObj = frame[2];
+          const fromPhone = eventObj.tags.some(function (t) { return t[0] === "d" && t[1] === "phone"; });
+          if (!fromPhone) return;
+
+          let msg;
+          try { msg = JSON.parse(eventObj.content); } catch (_) { return; }
+
+          if (msg.type === "rtc-offer") {
+            await setupWebRTCReceiver(msg.sdp, publishNostr);
+          } else if (msg.type === "rtc-ice" && rtcPc && msg.candidate) {
+            try { await rtcPc.addIceCandidate(msg.candidate); } catch (_) {}
+          } else if (msg.type === "meta") {
+            transferCard.classList.remove("hidden");
+            fileMeta = { name: msg.name, size: Number(msg.size) || 0, mime: msg.mime || "application/octet-stream" };
+            totalExpectedChunks = Number(msg.totalChunks) || 0;
+            chunkMap = {};
+            receivedBytes = 0;
+            fileNameEl.textContent = fileMeta.name;
+            fileSizeEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+            setStatus("Röle ağından alınıyor...", "");
+          } else if (msg.type === "chunk" && fileMeta && !transferComplete) {
+            if (!(msg.idx in chunkMap)) {
+              const bytes = base64ToUint8Array(msg.data);
+              chunkMap[msg.idx] = bytes;
+              receivedBytes += bytes.byteLength;
+              setProgress(fileMeta.size ? (receivedBytes / fileMeta.size) * 100 : 100, "Alınıyor...");
+              fileSizeEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+            }
+            if (Object.keys(chunkMap).length >= totalExpectedChunks && totalExpectedChunks > 0) {
+              const ordered = [];
+              for (let i = 0; i < totalExpectedChunks; i++) ordered.push(chunkMap[i]);
+              publishNostr({ type: "done" });
+              finishWithBlob(new Blob(ordered, { type: fileMeta.mime }), fileMeta);
+            }
+          }
+        };
+
+        ws.onerror = function () {
+          handleChannelFailure("443 portlu röle bağlantısı kurulamadı.");
+        };
+
+        activeCleanup = function () {
+          try { ws.close(); } catch (_) {}
+        };
+      }
+
+      /* --- Kanal 6: tmpfiles.org + ntfy.sh Port-443 Bildirimi --- */
+      function startTmpfilesReceiver(code) {
+        const topicIn = "fatih-aktar-tmp-" + code;
+        let ws;
         let handled = false;
 
-        function onNotifyMessage(msg) {
-          if (!msg || typeof msg !== "object") return;
+        try {
+          ws = new WebSocket("wss://ntfy.sh/" + topicIn + "/ws");
+        } catch (e) {
+          handleChannelFailure("Bulut bildirim kanalı açılamadı.");
+          return;
+        }
+
+        ws.onopen = function () {
+          setStatus("Gönderici bekleniyor", "");
+        };
+
+        ws.onmessage = async function (ev) {
+          let wrapper;
+          try { wrapper = JSON.parse(ev.data); } catch (_) { return; }
+          if (wrapper.event !== "message") return;
+          let msg;
+          try { msg = JSON.parse(wrapper.message); } catch (_) { return; }
+
           if (msg.type === "cloud-progress") {
             transferCard.classList.remove("hidden");
-            fileNameEl.textContent = msg.name || "Dosya yükleniyor...";
+            fileNameEl.textContent = msg.name || "Yükleniyor...";
             fileSizeEl.textContent = formatBytes(msg.size || 0);
             setStatus("Telefon buluta yüklüyor...", "");
             setProgress(msg.percent || 0, "Telefondan Yükleniyor...");
           } else if (msg.type === "cloud-ready" && msg.url && !handled) {
             handled = true;
             transferCard.classList.remove("hidden");
-            fileMeta = {
+            const meta = {
               name: msg.name || "dosya",
               size: Number(msg.size) || 0,
               mime: msg.mime || "application/octet-stream"
             };
-            fileNameEl.textContent = fileMeta.name;
-            fileSizeEl.textContent = formatBytes(fileMeta.size);
-            downloadFromCloudUrl(msg.url, fileMeta);
+            fileNameEl.textContent = meta.name;
+            fileSizeEl.textContent = formatBytes(meta.size);
+            await downloadFromDirectUrl(msg.url, meta);
           }
-        }
+        };
 
-        [2, 3, 4].forEach(function (idx) {
-          try {
-            const c = mqtt.connect(MQTT_BROKERS[idx], { connectTimeout: 5000 });
-            c.on("connect", function () {
-              c.subscribe(notifyTopic);
-            });
-            c.on("message", function (_t, payload) {
-              try {
-                onNotifyMessage(JSON.parse(payload.toString()));
-              } catch (_) {}
-            });
-            clients.push(c);
-          } catch (_) {}
-        });
-
-        const gun = Gun({ peers: GUN_PEERS });
-        gun.get("fatih-aktar-notify-" + code).on(function (data) {
-          if (data && data.payload) {
-            try {
-              onNotifyMessage(JSON.parse(data.payload));
-            } catch (_) {}
-          }
-        });
-
-        setStatus("Gönderici bekleniyor", "");
+        ws.onerror = function () {
+          handleChannelFailure("Bulut bildirim kanalına erişilemedi.");
+        };
 
         activeCleanup = function () {
-          clients.forEach(function (c) {
-            try { c.end(true); } catch (_) {}
-          });
+          try { ws.close(); } catch (_) {}
         };
       }
 
-      async function downloadFromCloudUrl(url, meta) {
+      async function downloadFromDirectUrl(url, meta) {
         setStatus("Tahtaya indiriliyor...", "");
         setProgress(10, "İndiriliyor...");
         try {
           const response = await fetch(url);
-          if (!response.ok) throw new Error("HTTP hatası");
-
-          const contentLength = Number(response.headers.get("content-length")) || meta.size || 0;
+          if (!response.ok) throw new Error("HTTP");
+          const total = Number(response.headers.get("content-length")) || meta.size || 0;
           if (response.body && response.body.getReader) {
             const reader = response.body.getReader();
             const chunks = [];
             let loaded = 0;
             while (true) {
-              const result = await reader.read();
-              if (result.done) break;
-              chunks.push(result.value);
-              loaded += result.value.byteLength;
-              if (contentLength > 0) {
-                setProgress((loaded / contentLength) * 100, "İndiriliyor...");
-              }
+              const res = await reader.read();
+              if (res.done) break;
+              chunks.push(res.value);
+              loaded += res.value.byteLength;
+              if (total > 0) setProgress((loaded / total) * 100, "İndiriliyor...");
             }
-            const blob = new Blob(chunks, { type: meta.mime });
-            finishWithBlob(blob, meta);
+            finishWithBlob(new Blob(chunks, { type: meta.mime }), meta);
           } else {
-            const blob = await response.blob();
-            finishWithBlob(blob, meta);
+            finishWithBlob(await response.blob(), meta);
           }
         } catch (_) {
-          // Tarayıcı çapraz kaynak kısıtlaması durumunda doğrudan indirme bağlantısı aç
           setProgress(100, "Hazır");
           progressFill.classList.add("done");
           setStatus("Dosya hazır", "success");
           triggerDownload(url, meta.name);
           currentBlobUrl = url;
+          fileMeta = meta;
           downloadAgainBtn.classList.remove("hidden");
           newSessionBtn.classList.remove("hidden");
-          if (isPreviewable(meta)) {
-            openScreenBtn.classList.remove("hidden");
-          }
+          if (isPreviewable(meta)) openScreenBtn.classList.remove("hidden");
         }
       }
 
-      /* ---------------- BUTON OLAYLARI ---------------- */
+      /* ---------------- BUTONLAR ---------------- */
       switchChannelBtn.addEventListener("click", function () {
-        switchToNextChannel();
+        switchToNextChannel(true);
       });
 
       newSessionBtn.addEventListener("click", function () {
