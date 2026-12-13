@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.10.0
+// @version      1.10.1
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -35,6 +35,7 @@
         cookieMute: true,
         exitGuard: true,
         pdfViewer: true,
+        pdfAutoFullscreen: true,
         waHelper: true,
         dockMenu: true
     };
@@ -650,6 +651,7 @@
             { key: 'ytAdSpeedup', title: 'YouTube Reklam Hızlandırıcı', desc: 'Reklamları sessize alıp 16x hızlandırır ve atla butonuna basar' },
             { key: 'gImagesViewer', title: 'Google Görseller Tam Ekran Önizleyici', desc: 'Yan panel yerine yüksek kaliteli ve yakınlaştırılabilir önizleme açar' },
             { key: 'pdfViewer', title: 'Dokunmatik PDF Açıcı', desc: 'PDF linklerini akıcı kaydırmalı ve net yakınlaştırmalı açar' },
+            { key: 'pdfAutoFullscreen', title: 'PDF Açılınca Tam Ekran', desc: 'PDF açıldığında otomatik olarak tam ekrana geçer' },
             { key: 'waHelper', title: 'QR Kodlu Dosya Paylaşımı (SpeedyShare)', desc: 'WhatsApp Web yerine sadeleştirilmiş dosya alma ekranı sunar' },
             { key: 'turboAnim', title: 'Animasyon Kapatıcı', desc: 'Eski akıllı tahtalarda sayfa geçişlerini hızlandırır' },
             { key: 'cookieMute', title: 'Çerez Kutusu Susturucu', desc: 'Ekranı kaplayan çerez onay pencerelerini gizler' },
@@ -1375,7 +1377,7 @@
     function openBook(book) {
         book.used = Date.now();
         idb('books', 'readwrite', s => s.put(book)).catch(() => {});
-        goFullscreen();
+        autoFullscreen();
         book.file.arrayBuffer().then(buf => {
             openTouchPdfViewer({ data: new Uint8Array(buf), id: book.source, book: book.id });
         });
@@ -1387,14 +1389,14 @@
         #fp-shelf img, #fp-pdf-overlay img { pointer-events:none; -webkit-user-drag:none; }
         #fp-shelf input, #fp-pdf-overlay input { -webkit-user-select:text; user-select:text; }
         #fp-shelf .fps-actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-        #fp-shelf .fps-full { display:flex; align-items:center; justify-content:center; width:48px; height:48px; border:1px solid #2b3140; border-radius:16px; background:#181c25; color:#fff; cursor:pointer; }
+        #fp-shelf .fps-full { position:fixed; top:16px; right:16px; z-index:1; display:flex; align-items:center; justify-content:center; width:56px; height:56px; border:1px solid #2b3140; border-radius:16px; background:#181c25; color:#fff; cursor:pointer; }
         #fp-dialog { position:fixed; inset:0; z-index:2147483647; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(0,0,0,.6); }
         #fp-dialog .fpd-box { width:min(440px,100%); padding:28px; border-radius:28px; background:#262b35; color:#fff; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.5); }
         #fp-dialog p { margin:0 0 24px; font-size:21px; line-height:1.4; color:#fff; }
         #fp-dialog .fpd-row { display:flex; gap:12px; }
         #fp-dialog button { flex:1; min-height:56px; border:0; border-radius:18px; background:#3a4356; color:#fff; font-size:17px; font-weight:600; cursor:pointer; }
         #fp-dialog button.fpd-ok { background:#c5362e; }
-        #fp-shelf .fps-wrap { max-width:1280px; margin:0 auto; padding:32px 24px 64px; }
+        #fp-shelf .fps-wrap { max-width:1280px; margin:0 auto; padding:88px 24px 64px; }
         #fp-shelf .fps-head { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin-bottom:28px; }
         #fp-shelf h2 { margin:0; font-size:30px; font-weight:700; color:#fff; }
         #fp-shelf .fps-count { font-size:14px; color:#9aa3b2; }
@@ -1411,6 +1413,8 @@
         #fp-shelf .fps-del { position:absolute; top:8px; right:8px; width:40px; height:40px; border:0; border-radius:50%; background:rgba(15,18,24,.82); color:#fff; font-size:16px; cursor:pointer; }
         #fp-pdf-overlay { position:fixed; inset:0; z-index:2147483646; display:flex; flex-direction:column; background:#1a1d24; color:#e8eaf0; }
         #fp-pdf-overlay .fpv-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:8px; }
+        #fp-pdf-overlay .fpv-top { padding:8px 84px; }
+        #fp-pdf-overlay .fpv-full { position:absolute; top:12px; right:12px; display:flex; align-items:center; justify-content:center; width:64px; height:64px; border:0; border-radius:18px; background:#262b35; color:#e8eaf0; cursor:pointer; }
         #fp-pdf-overlay .fpv-group { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:5px; border-radius:20px; background:#262b35; }
         #fp-pdf-overlay .fpv-group button:not([data-color]) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; height:64px; padding:0 8px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:12px; font-weight:600; cursor:pointer; }
         #fp-pdf-overlay .fpv-group button.on { background:#7aa2ff; color:#0b1020; }
@@ -1464,6 +1468,17 @@
         if (request) request.catch(() => {});
     }
 
+    function autoFullscreen() {
+        if (getSettings().pdfAutoFullscreen) goFullscreen();
+    }
+
+    function toggleFullscreen() {
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+        else goFullscreen();
+    }
+
+    const FULL_ICON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+
     async function showShelf() {
         addPdfCss();
         document.title = 'PDF Rafı';
@@ -1500,14 +1515,14 @@
         full.type = 'button';
         full.title = 'Tam Ekran';
         full.setAttribute('aria-label', 'Tam Ekran');
-        full.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
-        full.onclick = () => document.fullscreenElement ? document.exitFullscreen() : goFullscreen();
+        full.innerHTML = FULL_ICON;
+        full.onclick = toggleFullscreen;
         const actions = el('div', 'fps-actions');
-        actions.append(search, full);
+        actions.append(search);
         head.append(titles, actions);
         const grid = el('div', 'fps-grid');
         wrap.append(head, grid);
-        shelf.appendChild(wrap);
+        shelf.append(wrap, full);
         search.oninput = () => {
             const term = search.value.toLocaleLowerCase('tr');
             grid.querySelectorAll('[data-name]').forEach(c => {
@@ -1862,7 +1877,8 @@
         const group = html => `<div class="fpv-group">${html}</div>`;
 
         overlay.innerHTML = `
-            <div class="fpv-bar">
+            <button type="button" class="fpv-full" data-act="full" title="Tam Ekran" aria-label="Tam Ekran">${FULL_ICON}</button>
+            <div class="fpv-bar fpv-top">
                 ${group(b('data-act="close"', 'Kapat') + b('data-act="open"', 'Raf'))}
                 ${group(b('data-act="prev"', 'Önceki') + '<input data-el="page" type="number" min="1" value="1"><span data-el="total">/ …</span>' + b('data-act="next"', 'Sonraki'))}
                 ${group(b('data-act="out"', 'Küçült') + '<span data-el="zoom" style="min-width:52px;text-align:center;"></span>' + b('data-act="in"', 'Büyüt') + b('data-act="fit"', 'Sığdır'))}
@@ -1880,9 +1896,9 @@
         document.body.appendChild(overlay);
 
         // Dosya seçiminden sonra tarayıcı izin vermezse ilk dokunuşta tam ekrana geçilir
-        goFullscreen();
+        autoFullscreen();
         overlay.addEventListener('pointerup', e => {
-            if (!e.target.closest('[data-act="close"],[data-act="open"]')) goFullscreen();
+            if (!e.target.closest('[data-act="close"],[data-act="open"],[data-act="full"]')) autoFullscreen();
         }, { once: true });
 
         const q = sel => overlay.querySelector(sel);
@@ -2306,6 +2322,7 @@
             }
             paintButtons();
 
+            if (d.act === 'full') toggleFullscreen();
             if (d.act === 'close') overlay.fpClose();
             if (d.act === 'open') overlay.fpClose().then(ok => ok && openShelf());
             if (d.act === 'prev') goTo(current - 1);
