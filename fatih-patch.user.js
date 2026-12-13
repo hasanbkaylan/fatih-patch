@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.10.4
+// @version      1.10.5
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -1261,6 +1261,7 @@
 
     function initReceiveSitePdfAutoOpen() {
         const openedBlobUrls = new Set();
+        let allowManualDownload = false;
 
         async function openReceivedPdf(blobUrl, filename) {
             try {
@@ -1279,12 +1280,25 @@
             } catch (err) { /* yoksay */ }
         }
 
+        const downloadAgainBtn = document.getElementById('downloadAgainBtn');
+        if (downloadAgainBtn) {
+            downloadAgainBtn.addEventListener('click', function () {
+                allowManualDownload = true;
+                setTimeout(() => { allowManualDownload = false; }, 200);
+            }, true);
+        }
+
         // al.html dosya geldiğinde triggerDownload ile <a download="*.pdf" href="blob:..."> tıklar
+        // Tarayıcının yeni sekmede kendi PDF görüntüleyicisini açmasını engeller, sadece bizimkini açar
         document.addEventListener('click', function (e) {
             const a = e.target.closest('a[download][href^="blob:"]');
             if (!a || a.closest('[data-fp-ui]')) return;
             const name = a.getAttribute('download') || '';
             if (!/\.pdf$/i.test(name)) return;
+            if (allowManualDownload) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.stopImmediatePropagation();
             if (openedBlobUrls.has(a.href)) return;
             openedBlobUrls.add(a.href);
             openReceivedPdf(a.href, name);
@@ -1404,9 +1418,10 @@
         #fp-pdf-overlay [data-el="stage-wrap"] { position:relative; flex:1; display:flex; min-height:0; overflow:hidden; }
         #fp-spot-layer { position:absolute; inset:0; z-index:5; overflow:hidden; display:none; }
         #fp-spot-rect { position:absolute; border:2px dashed #7aa2ff; background:rgba(122,162,255,0.14); border-radius:6px; pointer-events:none; }
-        #fp-spot-frame { position:absolute; box-shadow:0 0 0 100vmax #ffffff; border:2px solid #1a56db; border-radius:6px; pointer-events:none; }
+        #fp-spot-frame { position:absolute; z-index:1; box-shadow:0 0 0 100vmax #ffffff; border:2px solid #1a56db; border-radius:6px; pointer-events:none; }
         #fp-spot-close { position:absolute; width:36px; height:36px; border-radius:50%; border:2px solid #ffffff; background:#1f1f1f; color:#ffffff; font-size:18px; font-weight:700; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; pointer-events:auto; box-shadow:0 3px 10px rgba(0,0,0,0.35); }
         #fp-spot-hint { position:absolute; top:14px; left:50%; transform:translateX(-50%); background:#1f1f1f; color:#ffffff; font-size:13px; font-weight:600; padding:8px 16px; border-radius:9999px; pointer-events:none; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+        #fp-spot-ink { position:absolute; inset:0; z-index:2; width:100%; height:100%; touch-action:none; }
         #fp-pdf-overlay .fpv-group { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:5px; border-radius:20px; background:#262b35; }
         #fp-pdf-overlay .fpv-group button:not([data-color]) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; height:64px; padding:0 8px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:12px; font-weight:600; cursor:pointer; }
         #fp-pdf-overlay .fpv-group button.on { background:#7aa2ff; color:#0b1020; }
@@ -1804,6 +1819,7 @@
         let doc = null, scale = 1.2, current = 1, closed = false;
         let tool = 'pan', color = '#d32f2f', size = 4, smart = false;
         let spotMode = 'off'; // 'off' | 'select' | 'active'
+        let spotCanvas = null, spotStrokes = [], spotStroke = null;
         const KEEP_BEFORE = 6, KEEP_AFTER = 8; // Ekrana yakın toplam ~15 sayfa
         const pages = [];       // { box, img, ink, pdf, num, w, h, strokes, url, near, loading, failed }
         let busy = false, renderTimer = null;
@@ -1852,6 +1868,9 @@
                 const d = el.dataset;
                 el.classList.toggle('on', d.tool === tool || Number(d.size) === size || d.color === color || (d.act === 'smart' && smart));
             });
+            if (spotCanvas && spotMode === 'active') {
+                spotCanvas.style.pointerEvents = (tool === 'pan') ? 'none' : 'auto';
+            }
         }
 
         // Çizim noktaları sayfa genişliğine oranlı tutulur; yakınlaştırınca kaymaz
@@ -2243,15 +2262,30 @@
             if (d.act === 'fit') fit();
             if (d.act === 'undo' && history.length) {
                 const op = history.pop();
-                if (op.added) op.pg.strokes.splice(op.pg.strokes.indexOf(op.added), 1);
-                else op.pg.strokes.splice(op.index, 0, ...op.removed);
-                redraw(op.pg);
+                if (op.spot) {
+                    if (op.added) {
+                        const idx = spotStrokes.indexOf(op.added);
+                        if (idx >= 0) spotStrokes.splice(idx, 1);
+                    } else {
+                        spotStrokes.splice(op.index, 0, ...op.removed);
+                    }
+                    redrawSpot();
+                } else {
+                    if (op.added) op.pg.strokes.splice(op.pg.strokes.indexOf(op.added), 1);
+                    else op.pg.strokes.splice(op.index, 0, ...op.removed);
+                    redraw(op.pg);
+                }
             }
-            if (d.act === 'clear' && pages.length) {
-                const pg = pages[current - 1];
-                if (pg.strokes.length) {
-                    history.push({ pg: pg, removed: pg.strokes.splice(0), index: 0 });
-                    redraw(pg);
+            if (d.act === 'clear') {
+                if (spotMode === 'active' && spotStrokes.length) {
+                    history.push({ spot: true, removed: spotStrokes.splice(0), index: 0 });
+                    redrawSpot();
+                } else if (pages.length) {
+                    const pg = pages[current - 1];
+                    if (pg.strokes.length) {
+                        history.push({ pg: pg, removed: pg.strokes.splice(0), index: 0 });
+                        redraw(pg);
+                    }
                 }
             }
         });
@@ -2260,8 +2294,26 @@
         paintButtons();
         wrap.textContent = 'PDF yükleniyor...';
 
+        function redrawSpot() {
+            if (!spotCanvas) return;
+            const w = spotLayer.clientWidth, h = spotLayer.clientHeight;
+            if (!w || !h) return;
+            const r = Math.min(window.devicePixelRatio || 1, 2);
+            const cw = Math.floor(w * r), ch = Math.floor(h * r);
+            if (spotCanvas.width !== cw || spotCanvas.height !== ch) {
+                spotCanvas.width = cw;
+                spotCanvas.height = ch;
+            }
+            const ctx = spotCanvas.getContext('2d');
+            ctx.clearRect(0, 0, cw, ch);
+            spotStrokes.forEach(s => drawStroke(ctx, s, cw));
+        }
+
         function clearSpot() {
             spotMode = 'off';
+            spotCanvas = null;
+            spotStrokes = [];
+            spotStroke = null;
             spotLayer.style.display = 'none';
             spotLayer.style.pointerEvents = 'none';
             spotLayer.style.background = 'transparent';
@@ -2353,15 +2405,14 @@
 
         function activateSpot(box) {
             spotMode = 'active';
+            spotStrokes = [];
+            spotStroke = null;
             spotLayer.onpointerdown = spotLayer.onpointermove = spotLayer.onpointerup = spotLayer.onpointercancel = null;
             spotLayer.textContent = '';
             spotLayer.style.display = 'block';
             spotLayer.style.pointerEvents = 'none';
             spotLayer.style.cursor = '';
             spotLayer.style.background = 'transparent';
-            // Vurgu seçilince doğrudan kalemle yazmaya geç (ekran kaymasını önler)
-            tool = 'pen';
-            paintButtons();
 
             const frame = document.createElement('div');
             frame.id = 'fp-spot-frame';
@@ -2369,6 +2420,84 @@
             frame.style.top = box.y + 'px';
             frame.style.width = box.w + 'px';
             frame.style.height = box.h + 'px';
+
+            const ink = document.createElement('canvas');
+            ink.id = 'fp-spot-ink';
+            spotCanvas = ink;
+
+            function spotPoint(e) {
+                const r = spotLayer.getBoundingClientRect();
+                return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width];
+            }
+
+            function eraseSpotAt(e) {
+                const p = spotPoint(e);
+                const radius = 16 / (spotLayer.clientWidth || 1);
+                for (let i = spotStrokes.length - 1; i >= 0; i--) {
+                    const s = spotStrokes[i];
+                    const hit = s.points.some((a, j) => {
+                        const c = s.points[j + 1] || a;
+                        const dx = c[0] - a[0], dy = c[1] - a[1];
+                        const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+                        return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) <= radius + s.width / 2;
+                    });
+                    if (hit) {
+                        spotStrokes.splice(i, 1);
+                        history.push({ spot: true, removed: [s], index: i });
+                        redrawSpot();
+                    }
+                }
+            }
+
+            ink.addEventListener('pointerdown', function (e) {
+                if (spotMode !== 'active' || tool === 'pan') return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                e.preventDefault();
+                e.stopPropagation();
+                try { ink.setPointerCapture(e.pointerId); } catch (err) {}
+                if (tool === 'erase') {
+                    spotStroke = { id: e.pointerId, erase: true };
+                    eraseSpotAt(e);
+                } else {
+                    const mark = tool === 'mark';
+                    const s = {
+                        color: color,
+                        mark: mark,
+                        width: (mark ? size * 4 : size) / (spotLayer.clientWidth || 1),
+                        points: [spotPoint(e)]
+                    };
+                    spotStrokes.push(s);
+                    spotStroke = { id: e.pointerId, s: s };
+                    redrawSpot();
+                }
+            });
+
+            ink.addEventListener('pointermove', function (e) {
+                if (!spotStroke || spotStroke.id !== e.pointerId) return;
+                e.preventDefault();
+                e.stopPropagation();
+                if (spotStroke.erase) {
+                    eraseSpotAt(e);
+                } else {
+                    spotStroke.s.points.push(spotPoint(e));
+                    redrawSpot();
+                }
+            });
+
+            function endSpotStroke(e) {
+                if (!spotStroke || spotStroke.id !== e.pointerId) return;
+                if (!spotStroke.erase) {
+                    const shape = smart && e.type === 'pointerup' && recognizeShape(spotStroke.s.points);
+                    if (shape) {
+                        spotStroke.s.points = shape;
+                        redrawSpot();
+                    }
+                    history.push({ spot: true, added: spotStroke.s });
+                }
+                spotStroke = null;
+            }
+            ink.addEventListener('pointerup', endSpotStroke);
+            ink.addEventListener('pointercancel', endSpotStroke);
 
             const closeBtn = document.createElement('button');
             closeBtn.type = 'button';
@@ -2380,15 +2509,18 @@
             const lr = spotLayer.getBoundingClientRect();
             const nearTop = box.y < 22;
             const nearRight = (box.x + box.w + 20) > lr.width;
-            closeBtn.style.top = nearTop ? '6px' : '-18px';
-            closeBtn.style.right = nearRight ? '6px' : '-18px';
+            closeBtn.style.zIndex = '3';
+            closeBtn.style.top = (nearTop ? box.y + 6 : box.y - 18) + 'px';
+            closeBtn.style.left = (nearRight ? box.x + box.w - 42 : box.x + box.w - 18) + 'px';
             closeBtn.onclick = e => {
                 e.stopPropagation();
                 clearSpot();
             };
 
-            frame.appendChild(closeBtn);
-            spotLayer.appendChild(frame);
+            spotLayer.append(frame, ink, closeBtn);
+            // Vurgu seçilince doğrudan kalemle yazmaya geç (ekran kaymasını önler)
+            tool = 'pen';
+            paintButtons();
         }
 
         function load(pdfjsLib, data) {
