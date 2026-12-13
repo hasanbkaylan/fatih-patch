@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dosya Al</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #c2e7ff;
+      --md-sys-color-on-secondary-container: #001d35;
+      --md-sys-color-surface: #f4f7fc;
+      --md-sys-color-surface-container: #ffffff;
+      --md-sys-color-surface-container-high: #e8eef7;
+      --md-sys-color-on-surface: #111318;
+      --md-sys-color-on-surface-variant: #3b3e45;
+      --md-sys-color-outline: #5e636e;
+      --md-sys-color-outline-variant: #b8bec9;
+      --md-sys-color-error: #b3261e;
+      --md-sys-color-error-container: #f9dedc;
+      --md-sys-color-on-error-container: #410e0b;
+      --md-sys-color-success: #146c2e;
+      --md-sys-color-success-container: #c4eed0;
+      --md-sys-color-on-success-container: #072711;
+      --shadow-1: 0 4px 20px rgba(0, 0, 0, 0.08);
+      --radius-xl: 32px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-pill: 9999px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #e3ecff;
+        --md-sys-color-secondary-container: #004a77;
+        --md-sys-color-on-secondary-container: #d1ecff;
+        --md-sys-color-surface: #0d1016;
+        --md-sys-color-surface-container: #171b24;
+        --md-sys-color-surface-container-high: #232936;
+        --md-sys-color-on-surface: #f1f3f6;
+        --md-sys-color-on-surface-variant: #c7ccd6;
+        --md-sys-color-outline: #98a0ad;
+        --md-sys-color-outline-variant: #444b59;
+        --md-sys-color-error: #f2b8b5;
+        --md-sys-color-error-container: #8c1d18;
+        --md-sys-color-on-error-container: #f9dedc;
+        --md-sys-color-success: #6dd58c;
+        --md-sys-color-success-container: #0f5223;
+        --md-sys-color-on-success-container: #c4eed0;
+        --shadow-1: 0 6px 28px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .board-shell {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .board-header {
+      text-align: center;
+    }
+
+    .board-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .board-header h1 {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .board-header p {
+      margin: 8px 0 0;
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .card {
+      background-color: var(--md-sys-color-surface-container);
+      border-radius: var(--radius-xl);
+      padding: clamp(22px, 4vw, 36px);
+      box-shadow: var(--shadow-1);
+      border: 2px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 6 Kutucuklu Kod Göstergesi */
+    .code-slots {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: clamp(8px, 1.5vw, 14px);
+    }
+
+    .code-slot {
+      aspect-ratio: 1 / 1.1;
+      border-radius: var(--radius-md);
+      border: 3px solid var(--md-sys-color-outline-variant);
+      background-color: var(--md-sys-color-surface-container-high);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--md-sys-color-on-surface);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .code-slot.active {
+      border-color: var(--md-sys-color-primary);
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .code-slot.filled {
+      border-color: var(--md-sys-color-primary);
+    }
+
+    /* Dokunmatik Sayısal Tuş Takımı */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .key-btn {
+      min-height: 76px;
+      border: 2px solid var(--md-sys-color-outline-variant);
+      border-radius: var(--radius-lg);
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      font-size: 2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+
+    .key-btn:active {
+      transform: scale(0.96);
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+    }
+
+    .key-btn.action-delete {
+      font-size: 1.35rem;
+      background-color: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      border-color: transparent;
+    }
+
+    .key-btn.action-connect {
+      font-size: 1.35rem;
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      border-color: transparent;
+    }
+
+    .key-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Aktarım ve Durum Ekranı */
+    .transfer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .code-pill {
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .status-pill.success {
+      background-color: var(--md-sys-color-success-container);
+      color: var(--md-sys-color-on-success-container);
+    }
+
+    .status-pill.error {
+      background-color: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+    }
+
+    .file-card {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      background-color: var(--md-sys-color-surface-container-high);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-name {
+      font-size: 1.45rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .file-meta {
+      font-size: 1.1rem;
+      color: var(--md-sys-color-on-surface-variant);
+      font-weight: 600;
+    }
+
+    .progress-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 1.35rem;
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 22px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-surface-container-high);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-primary);
+      transition: width 0.15s linear;
+    }
+
+    .progress-fill.done {
+      background-color: var(--md-sys-color-success);
+    }
+
+    .error-banner {
+      padding: 18px 20px;
+      border-radius: var(--radius-md);
+      background-color: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .btn-large {
+      width: 100%;
+      min-height: 68px;
+      border: none;
+      border-radius: var(--radius-pill);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px 28px;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-large:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+    }
+
+    .btn-success {
+      background-color: var(--md-sys-color-success);
+      color: #ffffff;
+    }
+
+    .btn-tonal {
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+    }
+
+    /* Tam Ekran Dosya Önizleme Katmanı */
+    .viewer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #0b0d12;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viewer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      background-color: #171b24;
+      color: #f1f3f6;
+      border-bottom: 1px solid #2e3442;
+    }
+
+    .viewer-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .viewer-close {
+      min-height: 48px;
+      padding: 10px 24px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background-color: #f2b8b5;
+      color: #410e0b;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .viewer-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    .viewer-body iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 10px;
+      background-color: #ffffff;
+    }
+
+    .viewer-body img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="board-shell">
+    <header class="board-header">
+      <div class="board-badge">Akıllı Tahta Alıcı Ekranı</div>
+      <h1>Dosya Al</h1>
+      <p>Telefondaki 6 haneli kodu dokunmatik tuşlarla veya klavyeyle girin</p>
+    </header>
+
+    <!-- Adım 1: Kod Giriş Ekranı -->
+    <section id="entryView" class="card">
+      <div id="codeSlots" class="code-slots" aria-label="6 haneli kod göstergesi">
+        <div class="code-slot active"></div>
+        <div class="code-slot"></div>
+        <div class="code-slot"></div>
+        <div class="code-slot"></div>
+        <div class="code-slot"></div>
+        <div class="code-slot"></div>
+      </div>
+
+      <div id="entryError" class="error-banner hidden"></div>
+
+      <div class="keypad" aria-label="Sayısal tuş takımı">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn action-delete" id="deleteKey">Sil</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn action-connect" id="connectKey" disabled>Bağlan</button>
+      </div>
+    </section>
+
+    <!-- Adım 2: Aktarım ve İndirme Ekranı -->
+    <section id="receiveView" class="card hidden">
+      <div class="transfer-top">
+        <div id="activeCodePill" class="code-pill">------</div>
+        <div id="statusPill" class="status-pill">Bağlanılıyor...</div>
+      </div>
+
+      <div class="file-card">
+        <div id="fileName" class="file-name">Dosya bilgisi bekleniyor...</div>
+        <div id="fileMeta" class="file-meta">-</div>
+      </div>
+
+      <div>
+        <div class="progress-header">
+          <span>Aktarım İlerlemesi</span>
+          <span id="percentText">%0</span>
+        </div>
+        <div class="progress-track" aria-label="Aktarım ilerlemesi">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="receiveError" class="error-banner hidden"></div>
+
+      <div class="actions-stack">
+        <button type="button" id="openScreenBtn" class="btn-large btn-success hidden">Dosyayı Ekranda Aç</button>
+        <button type="button" id="downloadAgainBtn" class="btn-large btn-primary hidden">Tekrar İndir</button>
+        <button type="button" id="retryBtn" class="btn-large btn-primary hidden">Yeniden Dene</button>
+        <button type="button" id="newCodeBtn" class="btn-large btn-tonal">Yeni Kod Gir</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Tam Ekran Önizleme Katmanı -->
+  <div id="viewerOverlay" class="viewer-overlay hidden">
+    <div class="viewer-toolbar">
+      <div id="viewerTitle" class="viewer-title">Dosya Önizleme</div>
+      <button type="button" id="viewerCloseBtn" class="viewer-close">Kapat</button>
+    </div>
+    <div id="viewerBody" class="viewer-body"></div>
+  </div>
+
+  <script>
+    (function () {
+      const PEER_PREFIX = "fatih-aktar-";
+      const CONNECT_TIMEOUT_MS = 15000;
+
+      const entryView = document.getElementById("entryView");
+      const receiveView = document.getElementById("receiveView");
+      const codeSlots = Array.from(document.querySelectorAll(".code-slot"));
+      const entryError = document.getElementById("entryError");
+      const deleteKey = document.getElementById("deleteKey");
+      const connectKey = document.getElementById("connectKey");
+
+      const activeCodePill = document.getElementById("activeCodePill");
+      const statusPill = document.getElementById("statusPill");
+      const fileNameEl = document.getElementById("fileName");
+      const fileMetaEl = document.getElementById("fileMeta");
+      const percentText = document.getElementById("percentText");
+      const progressFill = document.getElementById("progressFill");
+      const receiveError = document.getElementById("receiveError");
+
+      const openScreenBtn = document.getElementById("openScreenBtn");
+      const downloadAgainBtn = document.getElementById("downloadAgainBtn");
+      const retryBtn = document.getElementById("retryBtn");
+      const newCodeBtn = document.getElementById("newCodeBtn");
+
+      const viewerOverlay = document.getElementById("viewerOverlay");
+      const viewerTitle = document.getElementById("viewerTitle");
+      const viewerBody = document.getElementById("viewerBody");
+      const viewerCloseBtn = document.getElementById("viewerCloseBtn");
+
+      let enteredCode = "";
+      let peer = null;
+      let conn = null;
+      let connectTimer = null;
+
+      let fileMeta = null;
+      let chunks = [];
+      let receivedBytes = 0;
+      let transferDone = false;
+      let currentBlobUrl = null;
+
+      function formatBytes(bytes) {
+        if (!bytes) return "0 Bayt";
+        const units = ["Bayt", "KB", "MB", "GB"];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const value = bytes / Math.pow(1024, i);
+        return (i === 0 ? value : value.toFixed(2)) + " " + units[i];
+      }
+
+      function renderSlots() {
+        codeSlots.forEach(function (slot, index) {
+          const ch = enteredCode[index] || "";
+          slot.textContent = ch;
+          slot.classList.toggle("filled", Boolean(ch));
+          slot.classList.toggle("active", index === enteredCode.length && enteredCode.length < 6);
+        });
+        connectKey.disabled = enteredCode.length !== 6;
+      }
+
+      function appendDigit(digit) {
+        if (enteredCode.length >= 6) return;
+        entryError.classList.add("hidden");
+        enteredCode += digit;
+        renderSlots();
+        if (enteredCode.length === 6) {
+          startConnection(enteredCode);
+        }
+      }
+
+      function removeDigit() {
+        if (enteredCode.length === 0) return;
+        entryError.classList.add("hidden");
+        enteredCode = enteredCode.slice(0, -1);
+        renderSlots();
+      }
+
+      function setStatus(text, type) {
+        statusPill.textContent = text;
+        statusPill.className = "status-pill" + (type ? " " + type : "");
+      }
+
+      function setProgress(percent) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        progressFill.style.width = clamped + "%";
+        percentText.textContent = "%" + clamped;
+      }
+
+      function showReceiveError(message) {
+        receiveError.textContent = message;
+        receiveError.classList.remove("hidden");
+        retryBtn.classList.remove("hidden");
+        setStatus("Bağlantı Hatası", "error");
+      }
+
+      function clearReceiveError() {
+        receiveError.textContent = "";
+        receiveError.classList.add("hidden");
+        retryBtn.classList.add("hidden");
+      }
+
+      function cleanupPeer() {
+        if (connectTimer) {
+          clearTimeout(connectTimer);
+          connectTimer = null;
+        }
+        if (conn) {
+          try { conn.close(); } catch (_) {}
+          conn = null;
+        }
+        if (peer) {
+          try { peer.destroy(); } catch (_) {}
+          peer = null;
+        }
+      }
+
+      function revokeBlobUrl() {
+        if (currentBlobUrl) {
+          URL.revokeObjectURL(currentBlobUrl);
+          currentBlobUrl = null;
+        }
+      }
+
+      function isPreviewable(meta) {
+        if (!meta) return null;
+        const mime = (meta.mime || "").toLowerCase();
+        const name = (meta.name || "").toLowerCase();
+        if (mime === "application/pdf" || name.endsWith(".pdf")) {
+          return "pdf";
+        }
+        if (
+          mime === "image/jpeg" ||
+          mime === "image/png" ||
+          mime === "image/webp" ||
+          /\.(jpe?g|png|webp)$/.test(name)
+        ) {
+          return "image";
+        }
+        return null;
+      }
+
+      function triggerDownload(url, filename) {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename || "indirilen-dosya";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      function finalizeTransfer() {
+        if (transferDone || !fileMeta) return;
+        transferDone = true;
+
+        try {
+          conn.send({ type: "done" });
+        } catch (_) {}
+
+        revokeBlobUrl();
+        const blob = new Blob(chunks, { type: fileMeta.mime || "application/octet-stream" });
+        chunks = [];
+        currentBlobUrl = URL.createObjectURL(blob);
+
+        setProgress(100);
+        progressFill.classList.add("done");
+        setStatus("Aktarım Tamamlandı", "success");
+        fileMetaEl.textContent = formatBytes(fileMeta.size) + " • İndirildi";
+
+        triggerDownload(currentBlobUrl, fileMeta.name);
+        downloadAgainBtn.classList.remove("hidden");
+
+        if (isPreviewable(fileMeta)) {
+          openScreenBtn.classList.remove("hidden");
+        }
+      }
+
+      function handleIncomingData(data) {
+        if (data && typeof data === "object" && !(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data) && !(data instanceof Blob)) {
+          if (data.type === "meta") {
+            fileMeta = {
+              name: data.name || "dosya",
+              size: Number(data.size) || 0,
+              mime: data.mime || "application/octet-stream"
+            };
+            chunks = [];
+            receivedBytes = 0;
+            fileNameEl.textContent = fileMeta.name;
+            fileMetaEl.textContent = "0 Bayt / " + formatBytes(fileMeta.size);
+            setStatus("Dosya alınıyor...", "");
+            if (fileMeta.size === 0) {
+              finalizeTransfer();
+            }
+            return;
+          }
+          if (data.type === "eof") {
+            finalizeTransfer();
+            return;
+          }
+        }
+
+        if (!fileMeta || transferDone) return;
+
+        let chunkSize = 0;
+        if (data instanceof ArrayBuffer) {
+          chunks.push(data);
+          chunkSize = data.byteLength;
+        } else if (ArrayBuffer.isView(data)) {
+          chunks.push(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+          chunkSize = data.byteLength;
+        } else if (data instanceof Blob) {
+          chunks.push(data);
+          chunkSize = data.size;
+        }
+
+        if (chunkSize > 0) {
+          receivedBytes += chunkSize;
+          const total = fileMeta.size || receivedBytes;
+          const percent = total === 0 ? 100 : (receivedBytes / total) * 100;
+          setProgress(percent);
+          fileMetaEl.textContent = formatBytes(receivedBytes) + " / " + formatBytes(fileMeta.size);
+        }
+      }
+
+      function startConnection(code) {
+        cleanupPeer();
+        clearReceiveError();
+        revokeBlobUrl();
+
+        fileMeta = null;
+        chunks = [];
+        receivedBytes = 0;
+        transferDone = false;
+
+        openScreenBtn.classList.add("hidden");
+        downloadAgainBtn.classList.add("hidden");
+        progressFill.classList.remove("done");
+        setProgress(0);
+
+        activeCodePill.textContent = code;
+        fileNameEl.textContent = "Gönderici ile bağlantı kuruluyor...";
+        fileMetaEl.textContent = "-";
+        setStatus("Bağlanılıyor...", "");
+
+        entryView.classList.add("hidden");
+        receiveView.classList.remove("hidden");
+
+        try {
+          peer = new Peer({
+            config: {
+              iceServers: [
+                { urls: "stun:stun.l.google.com:19302" },
+                { urls: "stun:stun1.l.google.com:19302" }
+              ]
+            }
+          });
+        } catch (err) {
+          showReceiveError("Bağlantı altyapısı başlatılamadı. İnternet erişiminizi kontrol edin.");
+          return;
+        }
+
+        connectTimer = setTimeout(function () {
+          if (!conn || !conn.open) {
+            showReceiveError("Bağlantı zaman aşımına uğradı. Kodun doğru olduğundan ve telefon ekranının açık kaldığından emin olun.");
+          }
+        }, CONNECT_TIMEOUT_MS);
+
+        peer.on("open", function () {
+          conn = peer.connect(PEER_PREFIX + code, { reliable: true });
+
+          conn.on("open", function () {
+            if (connectTimer) {
+              clearTimeout(connectTimer);
+              connectTimer = null;
+            }
+            setStatus("Bağlandı, dosya bekleniyor...", "");
+          });
+
+          conn.on("data", handleIncomingData);
+
+          conn.on("close", function () {
+            if (!transferDone) {
+              showReceiveError("Gönderici ile bağlantı kesildi. Lütfen yeniden deneyin.");
+            }
+          });
+
+          conn.on("error", function () {
+            if (!transferDone) {
+              showReceiveError("Veri aktarımı sırasında bir hata oluştu.");
+            }
+          });
+        });
+
+        peer.on("error", function (err) {
+          if (connectTimer) {
+            clearTimeout(connectTimer);
+            connectTimer = null;
+          }
+          if (err && err.type === "peer-unavailable") {
+            showReceiveError("Bu koda sahip aktif bir gönderici bulunamadı. Kodu kontrol edip yeniden deneyin.");
+            return;
+          }
+          if (err && err.type === "network") {
+            showReceiveError("Ağ bağlantısı kurulamadı. Akıllı tahtanın internet bağlantısını kontrol edin.");
+            return;
+          }
+          showReceiveError("Göndericiye bağlanılamadı. Lütfen yeniden deneyin.");
+        });
+      }
+
+      // Dokunmatik Tuş Takımı Olayları
+      document.querySelectorAll(".key-btn[data-key]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          appendDigit(btn.getAttribute("data-key"));
+        });
+      });
+
+      deleteKey.addEventListener("click", removeDigit);
+
+      connectKey.addEventListener("click", function () {
+        if (enteredCode.length === 6) {
+          startConnection(enteredCode);
+        }
+      });
+
+      // Fiziksel Klavye ve Yapıştırma Desteği
+      document.addEventListener("keydown", function (e) {
+        if (receiveView && !receiveView.classList.contains("hidden")) return;
+        if (e.key >= "0" && e.key <= "9") {
+          e.preventDefault();
+          appendDigit(e.key);
+        } else if (e.key === "Backspace" || e.key === "Delete") {
+          e.preventDefault();
+          removeDigit();
+        } else if (e.key === "Enter" && enteredCode.length === 6) {
+          e.preventDefault();
+          startConnection(enteredCode);
+        }
+      });
+
+      document.addEventListener("paste", function (e) {
+        if (!entryView || entryView.classList.contains("hidden")) return;
+        const text = (e.clipboardData || window.clipboardData).getData("text") || "";
+        const digits = text.replace(/\D/g, "").slice(0, 6);
+        if (digits.length > 0) {
+          e.preventDefault();
+          enteredCode = digits;
+          renderSlots();
+          if (enteredCode.length === 6) {
+            startConnection(enteredCode);
+          }
+        }
+      });
+
+      retryBtn.addEventListener("click", function () {
+        if (enteredCode.length === 6) {
+          startConnection(enteredCode);
+        }
+      });
+
+      newCodeBtn.addEventListener("click", function () {
+        cleanupPeer();
+        revokeBlobUrl();
+        enteredCode = "";
+        renderSlots();
+        receiveView.classList.add("hidden");
+        entryView.classList.remove("hidden");
+      });
+
+      downloadAgainBtn.addEventListener("click", function () {
+        if (currentBlobUrl && fileMeta) {
+          triggerDownload(currentBlobUrl, fileMeta.name);
+        }
+      });
+
+      openScreenBtn.addEventListener("click", function () {
+        if (!currentBlobUrl || !fileMeta) return;
+        const kind = isPreviewable(fileMeta);
+        viewerTitle.textContent = fileMeta.name;
+        viewerBody.innerHTML = "";
+
+        if (kind === "pdf") {
+          const frame = document.createElement("iframe");
+          frame.src = currentBlobUrl;
+          viewerBody.appendChild(frame);
+        } else if (kind === "image") {
+          const img = document.createElement("img");
+          img.src = currentBlobUrl;
+          img.alt = fileMeta.name;
+          viewerBody.appendChild(img);
+        }
+
+        viewerOverlay.classList.remove("hidden");
+        if (viewerOverlay.requestFullscreen) {
+          viewerOverlay.requestFullscreen().catch(function () {});
+        }
+      });
+
+      viewerCloseBtn.addEventListener("click", function () {
+        viewerOverlay.classList.add("hidden");
+        viewerBody.innerHTML = "";
+        if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+
+      window.addEventListener("beforeunload", function () {
+        cleanupPeer();
+        revokeBlobUrl();
+      });
+
+      renderSlots();
+    })();
+  </script>
+</body>
+</html>
