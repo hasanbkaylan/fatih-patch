@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.10.5
+// @version      1.10.6
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -1409,7 +1409,8 @@
         #fp-shelf .fps-name { margin-top:10px; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
         #fp-shelf .fps-sub { font-size:13px; color:#9aa3b2; }
         #fp-shelf .fps-del { position:absolute; top:8px; right:8px; width:40px; height:40px; border:0; border-radius:50%; background:rgba(15,18,24,.82); color:#fff; font-size:16px; cursor:pointer; }
-        #fp-pdf-overlay { position:fixed; inset:0; z-index:2147483646; display:flex; flex-direction:column; background:#1a1d24; color:#e8eaf0; }
+        #fp-pdf-overlay { position:fixed; inset:0; z-index:2147483646; display:flex; flex-direction:column; background:#1a1d24; color:#e8eaf0; touch-action:none; overscroll-behavior:none; }
+        #fp-pdf-overlay * { touch-action:none; }
         #fp-pdf-overlay .fpv-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:8px; }
         #fp-pdf-overlay .fpv-top { padding:8px 84px; }
         #fp-pdf-overlay .fpv-full { position:absolute; top:12px; right:12px; display:flex; align-items:center; justify-content:center; width:64px; height:64px; border:0; border-radius:18px; background:#262b35; color:#e8eaf0; cursor:pointer; }
@@ -1829,6 +1830,10 @@
 
         const wasFullscreen = !!document.fullscreenElement;
         overlay.addEventListener('contextmenu', e => e.preventDefault());
+        overlay.addEventListener('touchstart', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+        overlay.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+        overlay.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+        overlay.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
 
         function shutdown(force) {
             closed = true;
@@ -2142,8 +2147,8 @@
         stage.addEventListener('pointerdown', function (e) {
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             const onPage = e.target.closest('[data-index]');
-            // Kaydırma çubuğuna dokunulduysa karışma
-            if (!onPage && e.target === stage) return;
+            // Fare ile kaydırma çubuğuna basıldıysa karışma; dokunmatikte kenar boşlukları da yakala
+            if (e.pointerType === 'mouse' && !onPage && e.target === stage) return;
             try { stage.setPointerCapture(e.pointerId); } catch (err) { /* yoksay */ }
             pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
