@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.6.7
+// @version      1.9.0
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -380,6 +380,7 @@
         }
 
         if (settings.pdfViewer) {
+            if (onShelfSite()) setTimeout(showShelf, 0);
             initPdfInterceptor();
         }
 
@@ -499,6 +500,9 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
                 <span id="fp-vol-btn-lbl">%100</span>
             </button>
+            ${settings.pdfViewer ? `<button id="fp-pdf-open-btn" class="fp-dock-btn" title="PDF Rafı" aria-label="PDF Rafı">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V7H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V7H15c.83 0 1.5.67 1.5 1.5v3zm4-3H19v1h1.5V11H19v2h-1.5V7h3v1.5zM9 9.5h1v-1H9v1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
+            </button>` : ''}
             <button id="fp-fs-btn" class="fp-dock-btn" title="Tam Ekran">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
             </button>
@@ -577,6 +581,9 @@
         volCard.querySelectorAll('.fp-chip').forEach(chip => {
             chip.onclick = () => updateBoostUi(chip.getAttribute('data-boost'));
         });
+
+        const pdfOpenBtn = document.getElementById('fp-pdf-open-btn');
+        if (pdfOpenBtn) pdfOpenBtn.onclick = openShelf;
 
         document.getElementById('fp-fs-btn').onclick = () => {
             if (!document.fullscreenElement) {
@@ -1329,138 +1336,949 @@
         }, true);
     }
 
+    // -------------------------------------------------------------------------
+    // PDF RAFI
+    // Depo siteye bağlı olduğu için raf hep aynı adreste açılır (IndexedDB)
+    // -------------------------------------------------------------------------
+    const SHELF_URL = 'https://hasanbkaylan.github.io/fatih-patch/raf.html';
+
+    function onShelfSite() {
+        return location.hostname === 'hasanbkaylan.github.io' && location.pathname === '/fatih-patch/raf.html';
+    }
+
+    let dbPromise = null;
+    function idb(store, mode, action) {
+        if (!dbPromise) {
+            dbPromise = new Promise((done, fail) => {
+                const req = indexedDB.open('fp-raf', 1);
+                req.onupgradeneeded = () => {
+                    req.result.createObjectStore('books', { keyPath: 'id' });
+                    req.result.createObjectStore('pages');
+                };
+                req.onsuccess = () => done(req.result);
+                req.onerror = () => fail(req.error);
+            });
+        }
+        return dbPromise.then(db => new Promise((done, fail) => {
+            const tx = db.transaction(store, mode);
+            const req = action(tx.objectStore(store));
+            tx.oncomplete = () => done(req.result);
+            tx.onerror = tx.onabort = () => fail(tx.error);
+        }));
+    }
+
+    function openShelf() {
+        if (onShelfSite()) setTimeout(showShelf, 0);
+        else window.open(SHELF_URL, '_blank');
+    }
+
+    function openBook(book) {
+        book.used = Date.now();
+        idb('books', 'readwrite', s => s.put(book)).catch(() => {});
+        book.file.arrayBuffer().then(buf => {
+            openTouchPdfViewer({ data: new Uint8Array(buf), id: book.source, book: book.id });
+        });
+    }
+
+    const PDF_CSS = `
+        #fp-shelf { position:fixed; inset:0; z-index:2147483645; overflow:auto; background:#0f1218; color:#e8eaf0; }
+        #fp-shelf .fps-wrap { max-width:1280px; margin:0 auto; padding:32px 24px 64px; }
+        #fp-shelf .fps-head { display:flex; flex-wrap:wrap; gap:16px; align-items:center; justify-content:space-between; margin-bottom:28px; }
+        #fp-shelf h2 { margin:0; font-size:30px; font-weight:700; color:#fff; }
+        #fp-shelf .fps-count { font-size:14px; color:#9aa3b2; }
+        #fp-shelf .fps-search { height:48px; width:min(320px,100%); border-radius:24px; border:1px solid #2b3140; background:#181c25; color:#fff; padding:0 20px; font-size:16px; outline:none; }
+        #fp-shelf .fps-search:focus { border-color:#7aa2ff; }
+        #fp-shelf .fps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:24px; }
+        #fp-shelf .fps-card { position:relative; min-width:0; }
+        #fp-shelf .fps-cover { display:flex; flex-direction:column; gap:10px; align-items:center; justify-content:center; width:100%; aspect-ratio:3/4; padding:0; overflow:hidden; border:1px solid #2b3140; border-radius:18px; background:#181c25; color:#7aa2ff; font-size:16px; font-weight:600; cursor:pointer; box-shadow:0 8px 24px rgba(0,0,0,.35); transition:transform .15s,border-color .15s; }
+        #fp-shelf .fps-cover:hover, #fp-shelf .fps-cover:active { transform:translateY(-4px); border-color:#7aa2ff; }
+        #fp-shelf .fps-cover img { width:100%; height:100%; object-fit:cover; object-position:top; }
+        #fp-shelf .fps-add { border:2px dashed #3a4356; background:transparent; box-shadow:none; }
+        #fp-shelf .fps-name { margin-top:10px; font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        #fp-shelf .fps-sub { font-size:13px; color:#9aa3b2; }
+        #fp-shelf .fps-del { position:absolute; top:8px; right:8px; width:40px; height:40px; border:0; border-radius:50%; background:rgba(15,18,24,.82); color:#fff; font-size:16px; cursor:pointer; }
+        #fp-pdf-overlay { position:fixed; inset:0; z-index:2147483646; display:flex; flex-direction:column; background:#1a1d24; color:#e8eaf0; }
+        #fp-pdf-overlay .fpv-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:8px; }
+        #fp-pdf-overlay .fpv-group { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:5px; border-radius:20px; background:#262b35; }
+        #fp-pdf-overlay .fpv-group button:not([data-color]) { min-width:44px; height:44px; padding:0 14px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:15px; font-weight:600; cursor:pointer; }
+        #fp-pdf-overlay .fpv-group button.on { background:#7aa2ff; color:#0b1020; }
+        #fp-pdf-overlay [data-color] { width:36px; height:36px; margin:4px; border:3px solid #262b35; border-radius:50%; cursor:pointer; }
+        #fp-pdf-overlay [data-color].on { box-shadow:0 0 0 3px #7aa2ff; }
+        #fp-pdf-overlay [data-el="page"] { width:60px; height:40px; border:1px solid #3a4356; border-radius:12px; background:#1a1d24; color:#fff; text-align:center; font-size:16px; }
+        #fp-pdf-overlay [data-el="cover"] { position:absolute; left:0; right:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; background:#1a1d24; }
+    `;
+    let pdfCssAdded = false;
+    function addPdfCss() {
+        if (!pdfCssAdded) GM_addStyle(PDF_CSS);
+        pdfCssAdded = true;
+    }
+
+    async function showShelf() {
+        addPdfCss();
+        document.title = 'PDF Rafı';
+        let shelf = document.getElementById('fp-shelf');
+        if (!shelf) {
+            shelf = document.createElement('div');
+            shelf.id = 'fp-shelf';
+            shelf.setAttribute('data-fp-ui', '1');
+            document.body.appendChild(shelf);
+        }
+        let books = [];
+        try {
+            books = await idb('books', 'readonly', s => s.getAll());
+        } catch (err) { /* depolama kapalı */ }
+        const links = GM_getValue('fp_pdf_links', []);
+        const saved = new Map(GM_getValue('fp_pdf_pages', []));
+
+        shelf.textContent = '';
+        const el = (tag, cls, text) => {
+            const node = document.createElement(tag);
+            if (cls) node.className = cls;
+            if (text) node.textContent = text;
+            return node;
+        };
+        const wrap = el('div', 'fps-wrap');
+        const head = el('div', 'fps-head');
+        const titles = el('div');
+        titles.append(el('h2', '', 'PDF Rafı'), el('div', 'fps-count', (books.length + links.length) + ' belge'));
+        const search = el('input', 'fps-search');
+        search.type = 'search';
+        search.placeholder = 'Rafta ara…';
+        head.append(titles, search);
+        const grid = el('div', 'fps-grid');
+        wrap.append(head, grid);
+        shelf.appendChild(wrap);
+        search.oninput = () => {
+            const term = search.value.toLocaleLowerCase('tr');
+            grid.querySelectorAll('[data-name]').forEach(c => {
+                c.style.display = c.dataset.name.includes(term) ? '' : 'none';
+            });
+        };
+
+        function card(name, sub, thumb, open, remove) {
+            const item = el('div', 'fps-card');
+            const cover = el('button', 'fps-cover');
+            cover.type = 'button';
+            if (thumb) {
+                const img = el('img');
+                img.src = thumb;
+                img.alt = name;
+                cover.appendChild(img);
+            } else if (remove) {
+                cover.textContent = 'PDF';
+            } else {
+                cover.classList.add('fps-add');
+                cover.append(el('span', '', '＋'), el('span', '', 'PDF Ekle'));
+            }
+            cover.onclick = open;
+            item.appendChild(cover);
+            if (remove) {
+                item.dataset.name = name.toLocaleLowerCase('tr');
+                item.append(el('div', 'fps-name', name), el('div', 'fps-sub', sub));
+                const x = el('button', 'fps-del', '✕');
+                x.type = 'button';
+                x.setAttribute('aria-label', 'Raftan kaldır');
+                x.onclick = async () => {
+                    if (!confirm(name + ' raftan kaldırılsın mı?')) return;
+                    await remove();
+                    showShelf();
+                };
+                item.appendChild(x);
+            }
+            grid.appendChild(item);
+        }
+
+        card('PDF Ekle', 'Bilgisayardan seç', null, pickPdfFile);
+        books.sort((a, b) => b.used - a.used).forEach(book => {
+            card(book.name, 'Sayfa ' + (saved.get(book.id) || 1), book.thumb, () => openBook(book), async () => {
+                await idb('books', 'readwrite', s => s.delete(book.id));
+                await idb('pages', 'readwrite', s => s.delete(IDBKeyRange.bound([book.id, 0], [book.id, 100000])));
+            });
+        });
+        links.forEach(link => {
+            const key = pdfKey(link.url.split('#')[0]);
+            card(link.name, 'Bağlantı · Sayfa ' + (saved.get(key) || 1), null, () => openTouchPdfViewer(link.url), () => {
+                GM_setValue('fp_pdf_links', GM_getValue('fp_pdf_links', []).filter(x => x.url !== link.url));
+            });
+        });
+    }
+
+    function pickPdfFile() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'application/pdf,.pdf';
+        input.onchange = async function () {
+            const file = input.files[0];
+            if (!file) return;
+            const source = 'file:' + file.name + ':' + file.size;
+            const book = { id: pdfKey(source), source: source, name: file.name.replace(/\.pdf$/i, ''), file: file, used: Date.now() };
+            try {
+                await idb('books', 'readwrite', s => s.put(book));
+                if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+                showShelf();
+            } catch (err) {
+                alert('PDF rafa kaydedilemedi (depolama dolu olabilir). Yine de açılacak.');
+            }
+            openBook(book);
+        };
+        input.click();
+    }
+
+    // Kalınan sayfa: dosya adı/adresi açık yazılmaz, kısa bir özet (hash) saklanır
+    function pdfKey(id) {
+        let h = 5381;
+        for (let i = 0; i < id.length; i++) h = ((h * 33) ^ id.charCodeAt(i)) >>> 0;
+        return 'p' + h.toString(36);
+    }
+
+    function savePdfPage(key, page) {
+        const list = GM_getValue('fp_pdf_pages', []).filter(x => x[0] !== key);
+        list.unshift([key, page]);
+        GM_setValue('fp_pdf_pages', list.slice(0, 50));
+    }
+
     function loadPdfJs(callback) {
-        if (window.pdfjsLib) {
-            callback(window.pdfjsLib);
+        const get = () => window.pdfjsLib || (typeof unsafeWindow !== 'undefined' ? unsafeWindow.pdfjsLib : null);
+        if (get()) {
+            callback(get());
             return;
         }
+        const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
         const script = document.createElement('script');
-        script.src = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';
+        script.src = base + 'pdf.min.js';
         script.onload = function () {
-            window.pdfjsLib.GlobalWorkerOptions.workerSrc =
-                'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
-            callback(window.pdfjsLib);
+            const lib = get();
+            if (lib) lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+            callback(lib);
         };
         script.onerror = () => callback(null);
         document.head.appendChild(script);
     }
 
-    function openTouchPdfViewer(pdfUrl) {
-        const existing = document.getElementById('fp-pdf-overlay');
-        if (existing) existing.remove();
+    // Akıllı şekil: serbest çizimi çizgi, elips, dikdörtgen veya üçgene çevirir
+    function recognizeShape(pts) {
+        const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) len += dist(pts[i - 1], pts[i]);
+        const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+        const diag = Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+        if (pts.length < 3 || diag < 0.02) return null;
+
+        const first = pts[0], last = pts[pts.length - 1];
+        if (dist(first, last) / len > 0.93) {
+            const end = last.slice();
+            const deg = Math.abs(Math.atan2(end[1] - first[1], end[0] - first[0]) * 180 / Math.PI);
+            if (deg < 5 || deg > 175) end[1] = first[1];
+            else if (Math.abs(deg - 90) < 5) end[0] = first[0];
+            return [first, end];
+        }
+        if (dist(first, last) > diag * 0.3) return null;
+
+        // Dış bükey zarf
+        const sorted = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+        const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const half = list => {
+            const h = [];
+            list.forEach(p => {
+                while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop();
+                h.push(p);
+            });
+            h.pop();
+            return h;
+        };
+        const hull = half(sorted).concat(half(sorted.slice().reverse()));
+        if (hull.length < 3) return null;
+        const area = Math.abs(hull.reduce((s, p, i) => {
+            const n = hull[(i + 1) % hull.length];
+            return s + p[0] * n[1] - n[0] * p[1];
+        }, 0)) / 2;
+
+        // Zarf içindeki en büyük üçgen
+        const step = Math.max(1, hull.length / 40);
+        const few = [];
+        for (let i = 0; i < hull.length; i += step) few.push(hull[Math.floor(i)]);
+        let tri = null, triArea = 0;
+        for (let i = 0; i < few.length; i++) {
+            for (let j = i + 1; j < few.length; j++) {
+                for (let k = j + 1; k < few.length; k++) {
+                    const a = Math.abs(cross(few[i], few[j], few[k])) / 2;
+                    if (a > triArea) {
+                        triArea = a;
+                        tri = [few[i], few[j], few[k]];
+                    }
+                }
+            }
+        }
+
+        // En küçük alanlı çevreleyen dikdörtgen
+        let box = null;
+        hull.forEach((p, i) => {
+            const n = hull[(i + 1) % hull.length];
+            const ang = Math.atan2(n[1] - p[1], n[0] - p[0]);
+            const c = Math.cos(ang), s = Math.sin(ang);
+            const u = hull.map(q => q[0] * c + q[1] * s), v = hull.map(q => q[1] * c - q[0] * s);
+            const b = { ang: ang, u0: Math.min(...u), u1: Math.max(...u), v0: Math.min(...v), v1: Math.max(...v) };
+            b.area = (b.u1 - b.u0) * (b.v1 - b.v0);
+            if (!box || b.area < box.area) box = b;
+        });
+
+        // Çizim noktalarının şekle ortalama uzaklığı
+        const error = shape => pts.reduce((sum, p) => sum + Math.min(...shape.slice(1).map((b, i) => {
+            const a = shape[i], dx = b[0] - a[0], dy = b[1] - a[1];
+            const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+            return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+        })), 0) / pts.length / diag;
+
+        // Eksene yakınsa düzelt
+        const quarter = Math.round(box.ang / (Math.PI / 2)) * (Math.PI / 2);
+        const snap = Math.abs(box.ang - quarter) < 0.14;
+        const at = (u, v, ang) => [u * Math.cos(ang) - v * Math.sin(ang), u * Math.sin(ang) + v * Math.cos(ang)];
+        const cu = (box.u0 + box.u1) / 2, cv = (box.v0 + box.v1) / 2;
+        const center = at(cu, cv, box.ang);
+        const angle = snap ? quarter : box.ang;
+        const ru = (box.u1 - box.u0) / 2, rv = (box.v1 - box.v0) / 2;
+        const place = (u, v) => {
+            const o = at(u, v, angle);
+            return [center[0] + o[0], center[1] + o[1]];
+        };
+
+        let shape;
+        if (triArea / area > 0.8) {
+            shape = tri.concat([tri[0]]);
+        } else if (area / box.area > 0.855) {
+            shape = [place(-ru, -rv), place(ru, -rv), place(ru, rv), place(-ru, rv), place(-ru, -rv)];
+        } else {
+            const round = Math.max(ru, rv) / Math.min(ru, rv) < 1.18;
+            const a = round ? (ru + rv) / 2 : ru, b = round ? a : rv;
+            shape = [];
+            for (let i = 0; i <= 72; i++) {
+                const t = i / 72 * Math.PI * 2;
+                shape.push(place(a * Math.cos(t), b * Math.sin(t)));
+            }
+        }
+        return error(shape) < 0.06 ? shape : null;
+    }
+
+    const WAIT_TEXTS = [
+        "Çayınız bitmeden hazır olacak ☕",
+        "Az kaldı…",
+        "Bugün ayrı bir şıksınız hocam, ama biraz beklemeniz lazım.",
+        "Bu karizmaya ekstra maaş verilmeli.",
+        "Sayfalar sıraya girdi, yoklama alıyoruz.",
+        "Hocam siz bir nefes alın, gerisi bizde.",
+        "Bu ders zili beklemekten kısa sürecek.",
+        "Tahta düşünüyor… o da öğreniyor.",
+        "Sayfalar ütüleniyor, kırışık sayfa istemeyiz.",
+        "Hocam bu sabır her insanda yok.",
+        "Arka sıradakiler de görsün diye hazırlanıyoruz.",
+        "PDF biraz nazlı, ikna ediyoruz.",
+        "Hocam gülümseyin, yükleme hızlanmıyor ama ortam güzelleşiyor.",
+        "Sayfalar teneffüsten yeni döndü, toplanıyorlar.",
+        "Bir yudum çay daha alabilirsiniz.",
+        "Hocam siz anlatırken zaten kimse ekrana bakmıyor… şaka şaka.",
+        "Bu PDF’i hazırlayan da emek vermiş, biraz saygı.",
+        "Sınıfın en sabırlı kişisi ödülü size gidiyor.",
+        "Sayfaları tek tek sayıyoruz, kaytaran yok.",
+        "Hocam ceketiniz bugün ayrı yakışmış.",
+        "Tahta: “Elimden geleni yapıyorum hocam.”",
+        "Yükleniyor… ödev gibi, ama bu bitecek.",
+        "Kim demiş beklemek sıkıcı diye? Yazıları okuyun işte.",
+        "Sayfalar kapıda, içeri almayı bekliyoruz.",
+        "Hocam ses tonunuz bile bu PDF’i etkiledi.",
+        "Bu arada tahtayı sevdiğinizi biliyoruz.",
+        "Az sabır, çok ders.",
+        "Sayfalar saç tarıyor, hazır olunca gelecekler.",
+        "Hocam siz gelince tahta heyecanlandı.",
+        "İyi dersler dilemek için güzel bir an.",
+        "Yoklamayı şimdi alırsanız zaman tam yeter.",
+        "“Hocam ne zaman açılacak?” diyene bu yazıyı gösterin.",
+        "Sayfalar hizaya geçiyor. Rahat! Hazır ol!",
+        "Bu bekleme süresi sözlüye dahil değildir.",
+        "Hocam bugün enerjiniz yerinde, tahtanınki biraz düşük.",
+        "Küçük bir mola, büyük bir ders.",
+        "Harfler yerlerine oturuyor.",
+        "Virgüller son kez kontrol ediliyor.",
+        "Noktalama işaretleri geç kaldı, birazdan burada.",
+        "Hocam bu kadar karizma tahtayı yavaşlatıyor olabilir.",
+        "Sınıfta sessizlik olursa daha hızlı… olmaz ama güzel olur.",
+        "Matematik sayfaları biraz ağırdan alıyor, malum.",
+        "Grafikler çiziliyor, cetvelsiz olmuyor.",
+        "Resimler poz veriyor.",
+        "Tablolar satır satır diziliyor.",
+        "Sayfaların ayakkabıları bağlanıyor.",
+        "Hocam tahta size güveniyor, siz de ona güvenin.",
+        "Beklerken omuzlarınızı bir gevşetin.",
+        "Derin bir nefes alın… verin… hâlâ buradayız.",
+        "Bir bardak su içmek için ideal zaman.",
+        "Gözlerinizi uzağa dinlendirin, sonra ders.",
+        "Hocam öğrencileriniz şanslı.",
+        "Tahta bile sizin dersinizi merak ediyor.",
+        "Son sayfalar arka sırada oturuyor, çağırıyoruz.",
+        "PDF: “Beş dakika daha anne.”",
+        "Yavaş ama emin adımlarla.",
+        "Acele işe tahta karışır.",
+        "Sabrın sonu ders.",
+        "Damlaya damlaya PDF olur.",
+        "İşleyen tahta ışıldar.",
+        "Bir sayfa bir sayfadır.",
+        "İpucu: İki parmakla yakınlaştırabilirsiniz.",
+        "İpucu: Kaldığınız sayfa hatırlanır.",
+        "İpucu: Yanlış çizim mi? “Geri Al” yanınızda.",
+        "İpucu: Akıllı Şekil açıkken yuvarlak çizin, düzelsin.",
+        "İpucu: Akıllı Şekil ile cetvelsiz düz çizgi çizilir.",
+        "İpucu: Akıllı Şekil üçgen ve dikdörtgeni de tanır.",
+        "İpucu: Fosforlu kalem yazının üstünü kapatmaz.",
+        "İpucu: Silgi dokunduğunuz çizginin tamamını siler.",
+        "İpucu: Sayfa numarasını yazıp doğrudan atlayın.",
+        "İpucu: “Sığdır” sayfayı ekran genişliğine getirir.",
+        "İpucu: Gezin modunda tek parmakla kaydırın.",
+        "İpucu: Renge dokununca kalem hemen seçilir.",
+        "İpucu: İşiniz bitince PDF’i raftan kaldırabilirsiniz.",
+        "İpucu: Raftaki kitaplar ikinci açılışta daha hızlıdır.",
+        "İpucu: Sabırsızsanız “Beklemeden Aç” düğmesi burada.",
+        "Bilgi: Çizimler kapatınca silinir.",
+        "Bilgi: Asıl PDF dosyanız değiştirilmez.",
+        "Bilgi: Işık, Güneş’ten Dünya’ya yaklaşık 8 dakikada gelir.",
+        "Bilgi: Ahtapotların üç kalbi vardır.",
+        "Bilgi: Venüs’te bir gün, bir yıldan uzundur.",
+        "Bilgi: Yetişkin bir insanda 206 kemik bulunur.",
+        "Bilgi: Su, deniz seviyesinde 100 °C’de kaynar.",
+        "Bilgi: Güneş Sistemi’nin en büyük gezegeni Jüpiter’dir.",
+        "Bilgi: Arılar dans ederek yiyeceğin yerini anlatır.",
+        "Bilgi: Bal, iyi saklanırsa çok uzun süre bozulmaz.",
+        "Bilgi: Ses boşlukta yayılmaz.",
+        "Bilgi: Elmas karbondan oluşur.",
+        "Bilgi: DNA’nın yapısı 1953’te açıklandı.",
+        "Bilgi: Harf Devrimi 1928’de yapıldı.",
+        "Bilgi: Türkiye Cumhuriyeti 1923’te ilan edildi.",
+        "Bilgi: Üçgenin iç açıları toplamı 180 derecedir.",
+        "Bilgi: 2, tek çift asal sayıdır.",
+        "Bilgi: Pi sayısının basamakları hiç bitmez.",
+        "Bilgi: Balinalar balık değil, memelidir.",
+        "Bilgi: Işık yılı zaman değil, uzaklık birimidir.",
+        "Bilgi: Mersin’in ünlü lezzetlerinden biri tantunidir.",
+        "Hocam tantuni hayali kurmak serbest.",
+        "Neredeyse oldu, gerçekten.",
+        "Bu yazıların hepsini okuduysanız PDF de sizi okuyor.",
+        "Hazırlanın hocam, sahne birazdan sizin."
+    ];
+
+    // source: bağlantı adresi (metin) veya { data, id } (bilgisayardan seçilen dosya)
+    function openTouchPdfViewer(source) {
+        const url = typeof source === 'string' ? source : null;
+        const key = pdfKey(url ? url.split('#')[0] : source.id);
+
+        const old = document.getElementById('fp-pdf-overlay');
+        if (old) old.fpClose(true);
 
         const overlay = document.createElement('div');
         overlay.id = 'fp-pdf-overlay';
         overlay.setAttribute('data-fp-ui', '1');
-        overlay.style.cssText = `
-            position: fixed; inset: 0; z-index: 2147483646;
-            background: #e9eef6; color: #1f1f1f;
-            display: flex; flex-direction: column;
-        `;
+        addPdfCss();
+
+        const b = (attr, text) => `<button type="button" ${attr}>${text}</button>`;
+        const group = html => `<div class="fpv-group">${html}</div>`;
 
         overlay.innerHTML = `
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#fefbff;border-bottom:1px solid #cbd5e1;flex-wrap:wrap;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <button id="fp-pdf-close" class="fp-m3-btn-filled" style="background:#b3261e;padding:10px 18px;">Kapat</button>
-                    <span id="fp-pdf-status" style="font-size:14px;font-weight:500;color:#444746;">PDF yükleniyor...</span>
-                </div>
-                <div style="display:flex;align-items:center;gap:8px;">
-                    <button id="fp-pdf-out" class="fp-m3-btn-tonal" style="padding:10px 16px;font-size:18px;">−</button>
-                    <span id="fp-pdf-zoom-lbl" style="font-size:15px;font-weight:600;min-width:54px;text-align:center;">%120</span>
-                    <button id="fp-pdf-in" class="fp-m3-btn-tonal" style="padding:10px 16px;font-size:18px;">+</button>
-                    <button id="fp-pdf-fit" class="fp-m3-btn-filled" style="padding:10px 18px;">Sığdır</button>
-                    <a href="${pdfUrl}" download class="fp-m3-btn-outlined" style="padding:10px 18px;">İndir</a>
-                </div>
+            <div class="fpv-bar">
+                ${group(b('data-act="close"', '✕') + b('data-act="open"', 'Raf'))}
+                ${group(b('data-act="prev"', '‹') + '<input data-el="page" type="number" min="1" value="1"><span data-el="total">/ …</span>' + b('data-act="next"', '›'))}
+                ${group(b('data-act="out"', '−') + '<span data-el="zoom" style="min-width:52px;text-align:center;"></span>' + b('data-act="in"', '+') + b('data-act="fit"', 'Sığdır'))}
             </div>
-            <div id="fp-pdf-pages" style="flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:18px;-webkit-overflow-scrolling:touch;"></div>
+            <div data-el="stage" style="flex:1;overflow:auto;touch-action:none;user-select:none;">
+                <div data-el="pages" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;width:max-content;min-width:100%;box-sizing:border-box;"></div>
+            </div>
+            <div class="fpv-bar">
+                ${group(b('data-tool="pan"', '✋ Gezin') + b('data-tool="pen"', '✏️ Kalem') + b('data-tool="mark"', '🖍️ Fosforlu') + b('data-tool="erase"', '🧽 Silgi') + b('data-act="smart"', '🔷 Akıllı Şekil'))}
+                ${group(['#1f1f1f', '#d32f2f', '#1a56db', '#188038', '#ffd600'].map(c => `<button type="button" data-color="${c}" aria-label="Renk" style="background:${c}"></button>`).join(''))}
+                ${group(b('data-size="2"', 'İnce') + b('data-size="4"', 'Orta') + b('data-size="8"', 'Kalın'))}
+                ${group(b('data-act="undo"', '↶ Geri Al') + b('data-act="clear"', 'Temizle'))}
+            </div>
         `;
-
         document.body.appendChild(overlay);
-        document.getElementById('fp-pdf-close').onclick = () => overlay.remove();
 
-        const statusEl = document.getElementById('fp-pdf-status');
-        const pagesEl = document.getElementById('fp-pdf-pages');
-        const zoomLbl = document.getElementById('fp-pdf-zoom-lbl');
-        let currentScale = 1.2;
-        let pdfDoc = null;
+        const q = sel => overlay.querySelector(sel);
+        const stage = q('[data-el="stage"]');
+        const wrap = q('[data-el="pages"]');
+        const pageInput = q('[data-el="page"]');
 
-        function renderAllPages() {
-            if (!pdfDoc) return;
-            pagesEl.innerHTML = '';
-            zoomLbl.textContent = '%' + Math.round(currentScale * 100);
-            const dpr = window.devicePixelRatio || 1;
+        let doc = null, scale = 1.2, current = 1, closed = false;
+        let tool = 'pan', color = '#d32f2f', size = 4, smart = false;
+        const pages = [];       // { box, img, ink, pdf, strokes, url, near }
+        let busy = false, renderTimer = null;
+        const history = [];     // geri alma işlemleri
+        const pointers = new Map();
+        let stroke = null, pinch = null, observer = null, saveTimer = null;
 
-            for (let num = 1; num <= pdfDoc.numPages; num++) {
-                const canvas = document.createElement('canvas');
-                canvas.style.cssText = 'background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.12);max-width:none;';
-                pagesEl.appendChild(canvas);
+        overlay.fpClose = function (force) {
+            if (!force && history.length && !confirm('Çizimler silinecek. Kapatılsın mı?')) return false;
+            closed = true;
+            if (doc) {
+                savePdfPage(key, current);
+                doc.destroy();
+            }
+            clearTimeout(saveTimer);
+            clearTimeout(renderTimer);
+            pages.forEach(pg => pg.url && URL.revokeObjectURL(pg.url));
+            if (observer) observer.disconnect();
+            overlay.remove();
+            if (!force && document.getElementById('fp-shelf')) showShelf();
+            return true;
+        };
 
-                pdfDoc.getPage(num).then(function (page) {
-                    const viewport = page.getViewport({ scale: currentScale });
-                    canvas.width = Math.floor(viewport.width * dpr);
-                    canvas.height = Math.floor(viewport.height * dpr);
-                    canvas.style.width = Math.floor(viewport.width) + 'px';
-                    canvas.style.height = Math.floor(viewport.height) + 'px';
-                    const ctx = canvas.getContext('2d');
-                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                    page.render({ canvasContext: ctx, viewport: viewport });
-                });
+        function fail(msg) {
+            if (closed) return;
+            if (url) {
+                overlay.fpClose(true);
+                window.open(url, '_blank');
+            } else {
+                wrap.textContent = msg;
             }
         }
 
-        document.getElementById('fp-pdf-in').onclick = function () {
-            if (currentScale < 3.0) {
-                currentScale += 0.25;
-                renderAllPages();
-            }
-        };
-
-        document.getElementById('fp-pdf-out').onclick = function () {
-            if (currentScale > 0.5) {
-                currentScale -= 0.25;
-                renderAllPages();
-            }
-        };
-
-        document.getElementById('fp-pdf-fit').onclick = function () {
-            if (!pdfDoc) return;
-            pdfDoc.getPage(1).then(function (page) {
-                const base = page.getViewport({ scale: 1 });
-                currentScale = Math.max(0.5, (pagesEl.clientWidth - 48) / base.width);
-                renderAllPages();
+        function paintButtons() {
+            overlay.querySelectorAll('[data-tool],[data-size],[data-color],[data-act="smart"]').forEach(el => {
+                const d = el.dataset;
+                el.classList.toggle('on', d.tool === tool || Number(d.size) === size || d.color === color || (d.act === 'smart' && smart));
             });
-        };
+        }
 
-        loadPdfJs(function (pdfjsLib) {
-            if (!pdfjsLib) {
-                window.open(pdfUrl, '_blank');
-                overlay.remove();
+        // Çizim noktaları sayfa genişliğine oranlı tutulur; yakınlaştırınca kaymaz
+        function drawStroke(ctx, s, w) {
+            ctx.save();
+            ctx.globalAlpha = s.mark ? 0.35 : 1;
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = s.width * w;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            s.points.forEach((p, i) => i ? ctx.lineTo(p[0] * w, p[1] * w) : ctx.moveTo(p[0] * w, p[1] * w));
+            const last = s.points[s.points.length - 1];
+            ctx.lineTo(last[0] * w + 0.01, last[1] * w);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Çizim katmanı yalnızca çizim olan ve ekrana yakın sayfalarda bellek tutar
+        function redraw(pg) {
+            const ink = pg.ink;
+            if (!pg.near || !pg.strokes.length) {
+                ink.width = ink.height = 0;
                 return;
             }
+            const w = pg.box.clientWidth, h = pg.box.clientHeight;
+            const r = Math.min(window.devicePixelRatio || 1, 2, 2000 / Math.max(w, h));
+            const cw = Math.floor(w * r), ch = Math.floor(h * r);
+            if (ink.width !== cw || ink.height !== ch) {
+                ink.width = cw;
+                ink.height = ch;
+            }
+            const ctx = ink.getContext('2d');
+            ctx.clearRect(0, 0, cw, ch);
+            pg.strokes.forEach(s => drawStroke(ctx, s, cw));
+        }
 
+        async function saveThumb(bookId, canvas) {
+            const small = document.createElement('canvas');
+            small.width = 200;
+            small.height = Math.round(200 * canvas.height / canvas.width);
+            small.getContext('2d').drawImage(canvas, 0, 0, small.width, small.height);
+            const book = await idb('books', 'readonly', st => st.get(bookId)).catch(() => null);
+            if (!book) return;
+            book.thumb = small.toDataURL('image/jpeg', 0.7);
+            await idb('books', 'readwrite', st => st.put(book)).catch(() => {});
+        }
+
+        // Düzleştirme: sayfa bir kez resme (JPEG) çevrilir; kaydırma ve yakınlaştırmada yeniden çizilmez
+        async function flatten(pg) {
+            const id = source.book ? [source.book, pages.indexOf(pg)] : null;
+            let blob = id ? await idb('pages', 'readonly', st => st.get(id)).catch(() => null) : null;
+            if (!blob) {
+                const base = pg.pdf.getViewport({ scale: 1 });
+                const viewport = pg.pdf.getViewport({ scale: 1100 / Math.max(base.width, base.height) });
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.floor(viewport.width);
+                canvas.height = Math.floor(viewport.height);
+                await pg.pdf.render({ canvasContext: canvas.getContext('2d'), viewport: viewport }).promise;
+                blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.7));
+                if (id && blob) {
+                    await idb('pages', 'readwrite', st => st.put(blob, id)).catch(() => {});
+                    if (id[1] === 0) await saveThumb(source.book, canvas);
+                }
+                canvas.width = canvas.height = 0;
+                pg.pdf.cleanup();
+            }
+            if (closed || !blob) return;
+            pg.url = URL.createObjectURL(blob);
+            if (pg.near) pg.img.src = pg.url;
+        }
+
+        // Açılışta tüm sayfalar hazırlanır; çok uzun PDF'lerde beklemeden de açılabilir
+        async function prepareAll() {
+            busy = true;
+            let skip = false;
+            const cover = document.createElement('div');
+            cover.dataset.el = 'cover';
+            cover.style.cssText = `top:${stage.offsetTop}px;height:${stage.offsetHeight}px;`;
+            const label = document.createElement('span');
+            const count = document.createElement('small');
+            // İlk yazı sabit, kalanlar karışık sırayla
+            const jokes = [WAIT_TEXTS[0], ...WAIT_TEXTS.slice(1).sort(() => Math.random() - 0.5)];
+            let joke = 0;
+            label.textContent = jokes[0];
+            label.style.cssText = 'font-size:28px;text-align:center;padding:0 24px;max-width:720px;';
+            const jokeTimer = setInterval(() => {
+                joke = (joke + 1) % jokes.length;
+                label.textContent = jokes[joke];
+            }, 7000);
+            const bar = document.createElement('progress');
+            bar.max = pages.length;
+            bar.value = 0;
+            bar.style.cssText = 'width:min(320px,80%);height:14px;';
+            const skipBtn = document.createElement('button');
+            skipBtn.type = 'button';
+            skipBtn.textContent = 'Beklemeden Aç';
+            skipBtn.className = 'fp-m3-btn-tonal';
+            skipBtn.style.padding = '12px 20px';
+            skipBtn.onclick = () => {
+                skip = true;
+                cover.remove();
+            };
+            cover.append(label, bar, count, skipBtn);
+            overlay.appendChild(cover);
+
+            for (let i = 0; i < pages.length && !skip && !closed; i++) {
+                count.textContent = `${i + 1} / ${pages.length}`;
+                await new Promise(done => setTimeout(done, 20));
+                try {
+                    await flatten(pages[i]);
+                } catch (err) {
+                    pages[i].failed = true;
+                }
+                bar.value = i + 1;
+            }
+            clearInterval(jokeTimer);
+            cover.remove();
+            busy = false;
+            if (!closed) schedule(0);
+        }
+
+        // Aynı anda tek sayfa: önce ekrandakiler, sonra sıradaki birkaç sayfa
+        function schedule(delay) {
+            clearTimeout(renderTimer);
+            renderTimer = setTimeout(async function () {
+                if (closed || busy) return;
+                if (pointers.size) return schedule(250);
+                const next = pages[current - 1] && [pages[current - 1], ...pages.filter(p => p.near), ...pages.slice(current, current + 4)]
+                    .find(p => p && !p.url && !p.failed);
+                if (!next) return;
+                busy = true;
+                try {
+                    await flatten(next);
+                } catch (err) {
+                    next.failed = true;
+                }
+                busy = false;
+                if (!closed) schedule(30);
+            }, delay);
+        }
+
+        function showPage(pg) {
+            pg.near = true;
+            if (pg.url) pg.img.src = pg.url;
+            redraw(pg);
+        }
+
+        function hidePage(pg) {
+            pg.near = false;
+            pg.img.removeAttribute('src');
+            redraw(pg);
+        }
+
+        function layout() {
+            if (observer) observer.disconnect();
+            pages.forEach(pg => {
+                const v = pg.pdf.getViewport({ scale: scale });
+                pg.box.style.width = Math.floor(v.width) + 'px';
+                pg.box.style.height = Math.floor(v.height) + 'px';
+            });
+            observer = new IntersectionObserver(entries => {
+                entries.forEach(en => {
+                    const pg = pages[Number(en.target.dataset.index)];
+                    if (en.isIntersecting) showPage(pg);
+                    else hidePage(pg);
+                });
+                schedule(100);
+            }, { root: stage, rootMargin: '600px 0px' });
+            pages.forEach(pg => observer.observe(pg.box));
+            q('[data-el="zoom"]').textContent = '%' + Math.round(scale * 100);
+        }
+
+        function goTo(num) {
+            if (!pages.length) return;
+            current = Math.min(pages.length, Math.max(1, Math.round(num) || 1));
+            pageInput.value = current;
+            stage.scrollTop += pages[current - 1].box.getBoundingClientRect().top - stage.getBoundingClientRect().top - 8;
+            savePdfPage(key, current);
+        }
+
+        // (x, y): yakınlaştırma sırasında sabit kalacak ekran noktası
+        function zoomTo(next, x, y) {
+            if (!pages.length) return;
+            next = Math.min(4, Math.max(0.4, next));
+            const r = stage.getBoundingClientRect();
+            if (x === undefined) {
+                x = r.left + r.width / 2;
+                y = r.top + r.height / 2;
+            }
+            let pg = pages[0];
+            pages.forEach(p => {
+                if (p.box.getBoundingClientRect().top <= y) pg = p;
+            });
+            const before = pg.box.getBoundingClientRect();
+            const fx = (x - before.left) / before.width;
+            const fy = (y - before.top) / before.height;
+            scale = next;
+            layout();
+            const after = pg.box.getBoundingClientRect();
+            stage.scrollLeft += after.left + fx * after.width - x;
+            stage.scrollTop += after.top + fy * after.height - y;
+        }
+
+        function fit() {
+            if (!pages.length) return;
+            const base = pages[current - 1].pdf.getViewport({ scale: 1 });
+            scale = Math.min(4, Math.max(0.4, (stage.clientWidth - 32) / base.width));
+            layout();
+            goTo(current);
+        }
+
+        stage.addEventListener('scroll', function () {
+            if (!pages.length) return;
+            const mid = stage.getBoundingClientRect().top + stage.clientHeight / 3;
+            let n = 1;
+            pages.forEach((pg, i) => {
+                if (pg.box.getBoundingClientRect().top <= mid) n = i + 1;
+            });
+            current = n;
+            if (document.activeElement !== pageInput) pageInput.value = n;
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => savePdfPage(key, current), 500);
+            if (!busy) schedule(200);
+        });
+
+        function point(pg, e) {
+            const r = pg.box.getBoundingClientRect();
+            return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.width];
+        }
+
+        function eraseAt(pg, e) {
+            const p = point(pg, e);
+            const radius = 16 / pg.box.clientWidth;
+            for (let i = pg.strokes.length - 1; i >= 0; i--) {
+                const s = pg.strokes[i];
+                const hit = s.points.some((a, j) => {
+                    const c = s.points[j + 1] || a;
+                    const dx = c[0] - a[0], dy = c[1] - a[1];
+                    const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+                    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy) <= radius + s.width / 2;
+                });
+                if (hit) {
+                    pg.strokes.splice(i, 1);
+                    history.push({ pg: pg, removed: [s], index: i });
+                    redraw(pg);
+                }
+            }
+        }
+
+        function pinchState() {
+            const [a, b2] = [...pointers.values()];
+            return { d: Math.hypot(a.x - b2.x, a.y - b2.y) || 1, x: (a.x + b2.x) / 2, y: (a.y + b2.y) / 2 };
+        }
+
+        stage.addEventListener('pointerdown', function (e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            const onPage = e.target.closest('[data-index]');
+            // Kaydırma çubuğuna dokunulduysa karışma
+            if (!onPage && e.target === stage) return;
+            try { stage.setPointerCapture(e.pointerId); } catch (err) { /* yoksay */ }
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 2) {
+                // İkinci parmak geldi: yarım kalan çizgiyi iptal et, yakınlaştırmaya geç
+                if (stroke) {
+                    stroke.pg.strokes.pop();
+                    redraw(stroke.pg);
+                    stroke = null;
+                }
+                const s = pinchState();
+                const r = wrap.getBoundingClientRect();
+                wrap.style.transformOrigin = (s.x - r.left) + 'px ' + (s.y - r.top) + 'px';
+                pinch = { start: s, now: s };
+                return;
+            }
+            if (pointers.size > 2 || !onPage) return;
+
+            const pg = pages[Number(onPage.dataset.index)];
+            if (tool === 'erase') {
+                stroke = { pg: pg, id: e.pointerId, erase: true };
+                eraseAt(pg, e);
+            } else if (tool !== 'pan') {
+                const mark = tool === 'mark';
+                const s = {
+                    color: color,
+                    mark: mark,
+                    width: (mark ? size * 4 : size) / pg.box.clientWidth,
+                    points: [point(pg, e)]
+                };
+                pg.strokes.push(s);
+                stroke = { pg: pg, id: e.pointerId, s: s };
+                redraw(pg);
+            }
+        });
+
+        stage.addEventListener('pointermove', function (e) {
+            const prev = pointers.get(e.pointerId);
+            if (!prev) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pinch) {
+                if (pointers.size < 2) return;
+                pinch.now = pinchState();
+                const s = pinch.start;
+                wrap.style.transform = `translate(${pinch.now.x - s.x}px, ${pinch.now.y - s.y}px) scale(${pinch.now.d / s.d})`;
+            } else if (stroke && stroke.id === e.pointerId) {
+                if (stroke.erase) {
+                    eraseAt(stroke.pg, e);
+                } else {
+                    stroke.s.points.push(point(stroke.pg, e));
+                    redraw(stroke.pg);
+                }
+            } else if (tool === 'pan') {
+                stage.scrollLeft -= e.clientX - prev.x;
+                stage.scrollTop -= e.clientY - prev.y;
+            }
+        });
+
+        function endPointer(e) {
+            if (!pointers.delete(e.pointerId)) return;
+            if (stroke && stroke.id === e.pointerId) {
+                if (!stroke.erase) {
+                    const shape = smart && e.type === 'pointerup' && recognizeShape(stroke.s.points);
+                    if (shape) {
+                        stroke.s.points = shape;
+                        redraw(stroke.pg);
+                    }
+                    history.push({ pg: stroke.pg, added: stroke.s });
+                }
+                stroke = null;
+            }
+            if (pinch && pointers.size < 2) {
+                const { start, now } = pinch;
+                pinch = null;
+                wrap.style.transform = '';
+                stage.scrollLeft -= now.x - start.x;
+                stage.scrollTop -= now.y - start.y;
+                zoomTo(scale * now.d / start.d, now.x, now.y);
+                pointers.clear();
+            }
+        }
+        stage.addEventListener('pointerup', endPointer);
+        stage.addEventListener('pointercancel', endPointer);
+
+        overlay.addEventListener('click', function (e) {
+            const el = e.target.closest('button');
+            if (!el) return;
+            const d = el.dataset;
+            if (d.tool) tool = d.tool;
+            if (d.color) {
+                color = d.color;
+                if (tool !== 'mark') tool = 'pen';
+            }
+            if (d.size) size = Number(d.size);
+            if (d.act === 'smart') {
+                smart = !smart;
+                if (smart && tool !== 'mark') tool = 'pen';
+            }
+            paintButtons();
+
+            if (d.act === 'close') overlay.fpClose();
+            if (d.act === 'open' && overlay.fpClose()) openShelf();
+            if (d.act === 'prev') goTo(current - 1);
+            if (d.act === 'next') goTo(current + 1);
+            if (d.act === 'in') zoomTo(scale + 0.25);
+            if (d.act === 'out') zoomTo(scale - 0.25);
+            if (d.act === 'fit') fit();
+            if (d.act === 'undo' && history.length) {
+                const op = history.pop();
+                if (op.added) op.pg.strokes.splice(op.pg.strokes.indexOf(op.added), 1);
+                else op.pg.strokes.splice(op.index, 0, ...op.removed);
+                redraw(op.pg);
+            }
+            if (d.act === 'clear' && pages.length) {
+                const pg = pages[current - 1];
+                if (pg.strokes.length) {
+                    history.push({ pg: pg, removed: pg.strokes.splice(0), index: 0 });
+                    redraw(pg);
+                }
+            }
+        });
+
+        pageInput.addEventListener('change', () => goTo(Number(pageInput.value)));
+        paintButtons();
+        wrap.textContent = 'PDF yükleniyor...';
+
+        function load(pdfjsLib, data) {
+            // isEvalSupported: false -> pdf.js 3.x güvenlik açığına (CVE-2024-4367) karşı
+            pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise.then(async function (loaded) {
+                if (closed) return loaded.destroy();
+                doc = loaded;
+                const list = [];
+                for (let n = 1; n <= doc.numPages; n++) {
+                    const pdf = await doc.getPage(n);
+                    if (closed) return;
+                    const box = document.createElement('div');
+                    box.dataset.index = n - 1;
+                    box.style.cssText = 'position:relative;flex:none;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,0.12);';
+                    const img = document.createElement('img');
+                    img.alt = '';
+                    img.draggable = false;
+                    const ink = document.createElement('canvas');
+                    img.style.cssText = ink.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;';
+                    ink.width = ink.height = 0;
+                    box.append(img, ink);
+                    list.push({ box: box, img: img, ink: ink, pdf: pdf, strokes: [], url: null, near: false });
+                }
+                pages.push(...list);
+                wrap.textContent = '';
+                pages.forEach(pg => wrap.appendChild(pg.box));
+                q('[data-el="total"]').textContent = '/ ' + pages.length;
+                const saved = GM_getValue('fp_pdf_pages', []).find(x => x[0] === key);
+                layout();
+                goTo(saved ? saved[1] : 1);
+                prepareAll();
+                if (url) {
+                    const links = GM_getValue('fp_pdf_links', []).filter(x => x.url !== url);
+                    let name = url.split(/[?#]/)[0].split('/').pop();
+                    try { name = decodeURIComponent(name); } catch (err) { /* yoksay */ }
+                    links.unshift({ url: url, name: name });
+                    GM_setValue('fp_pdf_links', links.slice(0, 20));
+                }
+            }).catch(() => fail('PDF açılamadı. Dosya bozuk veya parolalı olabilir.'));
+        }
+
+        loadPdfJs(function (pdfjsLib) {
+            if (closed) return;
+            if (!pdfjsLib) return fail('PDF bileşeni yüklenemedi. Bu site engelliyor olabilir, başka bir sekmede deneyin.');
+            if (!url) return load(pdfjsLib, source.data);
             GM_xmlhttpRequest({
                 method: 'GET',
-                url: pdfUrl,
+                url: url,
                 responseType: 'arraybuffer',
-                onload: function (res) {
-                    if (res.status >= 200 && res.status < 400 && res.response) {
-                        pdfjsLib.getDocument({ data: res.response }).promise.then(function (doc) {
-                            pdfDoc = doc;
-                            statusEl.textContent = doc.numPages + ' sayfa';
-                            renderAllPages();
-                        }).catch(function () {
-                            window.open(pdfUrl, '_blank');
-                            overlay.remove();
-                        });
-                    } else {
-                        window.open(pdfUrl, '_blank');
-                        overlay.remove();
-                    }
-                },
-                onerror: function () {
-                    window.open(pdfUrl, '_blank');
-                    overlay.remove();
-                }
+                onload: res => (res.status >= 200 && res.status < 400 && res.response)
+                    ? load(pdfjsLib, res.response)
+                    : fail(),
+                onerror: () => fail()
             });
         });
     }

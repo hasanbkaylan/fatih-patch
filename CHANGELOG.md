@@ -2,6 +2,31 @@
 
 Bu dosyada **Fatih Patch** projesindeki önemli değişiklikler sürümlere göre belgelenmektedir.
 
+## [1.9.0] - 2026-12-13
+
+- PDF Rafı ayrı sayfaya (`raf.html`) taşındı; raf ve görüntüleyici arayüzü yenilendi.
+- Akıllı Şekil (çizgi, daire/elips, dikdörtgen, üçgen) eklendi.
+- Bekleme yazıları 100'ün üzerine çıkarıldı ve yavaşlatıldı.
+
+## [1.8.0] - 2026-12-13
+
+- PDF Rafı: eklenen PDF'ler ve hazırlanan sayfaları saklanıyor.
+- Hazırlık ekranına dönen yazılar eklendi, sayfa çözünürlüğü düşürüldü.
+
+## [1.7.2] - 2026-12-13
+
+- PDF sayfalarının tümü açılışta ilerleme çubuğuyla hazırlanıyor.
+- "PDF Aç" düğmesi ikona dönüştürüldü.
+
+## [1.7.1] - 2026-12-13
+
+- PDF sayfaları bir kez resme çevrilip önbelleğe alınıyor; kaydırma ve yakınlaştırmadaki donma azaltıldı.
+
+## [1.7.0] - 2026-12-13
+
+- Alt çubuğa "PDF Aç" düğmesi eklendi.
+- PDF görüntüleyiciye kalem, fosforlu kalem, silgi, geri alma, iki parmakla yakınlaştırma, sayfaya atlama ve kalınan sayfayı hatırlama eklendi.
+
 ## [1.6.7] - 2026-12-11
 
 ### İyileştirmeler ve Düzeltmeler
