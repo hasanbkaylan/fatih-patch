@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.9.0
+// @version      1.9.1
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
@@ -1400,7 +1400,7 @@
         #fp-pdf-overlay { position:fixed; inset:0; z-index:2147483646; display:flex; flex-direction:column; background:#1a1d24; color:#e8eaf0; }
         #fp-pdf-overlay .fpv-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; padding:8px; }
         #fp-pdf-overlay .fpv-group { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; padding:5px; border-radius:20px; background:#262b35; }
-        #fp-pdf-overlay .fpv-group button:not([data-color]) { min-width:44px; height:44px; padding:0 14px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:15px; font-weight:600; cursor:pointer; }
+        #fp-pdf-overlay .fpv-group button:not([data-color]) { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:62px; height:64px; padding:0 8px; border:0; border-radius:15px; background:transparent; color:#e8eaf0; font-size:12px; font-weight:600; cursor:pointer; }
         #fp-pdf-overlay .fpv-group button.on { background:#7aa2ff; color:#0b1020; }
         #fp-pdf-overlay [data-color] { width:36px; height:36px; margin:4px; border:3px solid #262b35; border-radius:50%; cursor:pointer; }
         #fp-pdf-overlay [data-color].on { box-shadow:0 0 0 3px #7aa2ff; }
@@ -1776,23 +1776,45 @@
         overlay.setAttribute('data-fp-ui', '1');
         addPdfCss();
 
-        const b = (attr, text) => `<button type="button" ${attr}>${text}</button>`;
+        const ICONS = {
+            close: '<path d="M6 6l12 12M18 6L6 18"/>',
+            open: '<path d="M4 4v16M9 4v16M14 5l5 15M3 21h18"/>',
+            prev: '<path d="M15 5l-7 7 7 7"/>',
+            next: '<path d="M9 5l7 7-7 7"/>',
+            out: '<path d="M5 12h14"/>',
+            in: '<path d="M5 12h14M12 5v14"/>',
+            fit: '<path d="M3 5v14M21 5v14M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/>',
+            pan: '<path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
+            pen: '<path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/>',
+            mark: '<path d="M9 14l-3 3v3h4l3-3M8 13l8-9 5 5-9 8zM15 21h6"/>',
+            erase: '<path d="M8 20l-5-5L14 4l7 7-9 9zM8 10l7 7M12 20h9"/>',
+            smart: '<circle cx="7" cy="7" r="4"/><rect x="13" y="13" width="8" height="8" rx="1"/><path d="M17 3l4 8h-8zM3 14h7v7H3z"/>',
+            undo: '<path d="M9 5L4 10l5 5M4 10h10a6 6 0 010 12h-3"/>',
+            clear: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>'
+        };
+        const b = (attr, text) => {
+            const name = (attr.match(/data-(?:act|tool)="(\w+)"/) || [])[1];
+            const icon = ICONS[name]
+                ? `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name]}</svg>`
+                : '';
+            return `<button type="button" ${attr}>${icon}${text ? `<span>${text}</span>` : ''}</button>`;
+        };
         const group = html => `<div class="fpv-group">${html}</div>`;
 
         overlay.innerHTML = `
             <div class="fpv-bar">
-                ${group(b('data-act="close"', '✕') + b('data-act="open"', 'Raf'))}
-                ${group(b('data-act="prev"', '‹') + '<input data-el="page" type="number" min="1" value="1"><span data-el="total">/ …</span>' + b('data-act="next"', '›'))}
-                ${group(b('data-act="out"', '−') + '<span data-el="zoom" style="min-width:52px;text-align:center;"></span>' + b('data-act="in"', '+') + b('data-act="fit"', 'Sığdır'))}
+                ${group(b('data-act="close"', 'Kapat') + b('data-act="open"', 'Raf'))}
+                ${group(b('data-act="prev"', 'Önceki') + '<input data-el="page" type="number" min="1" value="1"><span data-el="total">/ …</span>' + b('data-act="next"', 'Sonraki'))}
+                ${group(b('data-act="out"', 'Küçült') + '<span data-el="zoom" style="min-width:52px;text-align:center;"></span>' + b('data-act="in"', 'Büyüt') + b('data-act="fit"', 'Sığdır'))}
             </div>
             <div data-el="stage" style="flex:1;overflow:auto;touch-action:none;user-select:none;">
                 <div data-el="pages" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;width:max-content;min-width:100%;box-sizing:border-box;"></div>
             </div>
             <div class="fpv-bar">
-                ${group(b('data-tool="pan"', '✋ Gezin') + b('data-tool="pen"', '✏️ Kalem') + b('data-tool="mark"', '🖍️ Fosforlu') + b('data-tool="erase"', '🧽 Silgi') + b('data-act="smart"', '🔷 Akıllı Şekil'))}
+                ${group(b('data-tool="pan"', 'Gezin') + b('data-tool="pen"', 'Kalem') + b('data-tool="mark"', 'Fosforlu') + b('data-tool="erase"', 'Silgi') + b('data-act="smart"', 'Akıllı Şekil'))}
                 ${group(['#1f1f1f', '#d32f2f', '#1a56db', '#188038', '#ffd600'].map(c => `<button type="button" data-color="${c}" aria-label="Renk" style="background:${c}"></button>`).join(''))}
                 ${group(b('data-size="2"', 'İnce') + b('data-size="4"', 'Orta') + b('data-size="8"', 'Kalın'))}
-                ${group(b('data-act="undo"', '↶ Geri Al') + b('data-act="clear"', 'Temizle'))}
+                ${group(b('data-act="undo"', 'Geri Al') + b('data-act="clear"', 'Temizle'))}
             </div>
         `;
         document.body.appendChild(overlay);
@@ -1926,11 +1948,16 @@
             const jokes = [WAIT_TEXTS[0], ...WAIT_TEXTS.slice(1).sort(() => Math.random() - 0.5)];
             let joke = 0;
             label.textContent = jokes[0];
-            label.style.cssText = 'font-size:28px;text-align:center;padding:0 24px;max-width:720px;';
+            label.style.cssText = 'transition:opacity 1s ease;font-size:28px;text-align:center;padding:0 24px;max-width:720px;';
+            let fadeTimer = null;
             const jokeTimer = setInterval(() => {
-                joke = (joke + 1) % jokes.length;
-                label.textContent = jokes[joke];
-            }, 7000);
+                label.style.opacity = '0';
+                fadeTimer = setTimeout(() => {
+                    joke = (joke + 1) % jokes.length;
+                    label.textContent = jokes[joke];
+                    label.style.opacity = '1';
+                }, 1000);
+            }, 8000);
             const bar = document.createElement('progress');
             bar.max = pages.length;
             bar.value = 0;
@@ -1958,6 +1985,7 @@
                 bar.value = i + 1;
             }
             clearInterval(jokeTimer);
+            clearTimeout(fadeTimer);
             cover.remove();
             busy = false;
             if (!closed) schedule(0);
