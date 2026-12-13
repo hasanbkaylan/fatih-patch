@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Dosya Gönder</title>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <style>
+    :root {
+      --md-sys-color-primary: #0b57d0;
+      --md-sys-color-on-primary: #ffffff;
+      --md-sys-color-primary-container: #d3e3fd;
+      --md-sys-color-on-primary-container: #041e49;
+      --md-sys-color-secondary-container: #c2e7ff;
+      --md-sys-color-on-secondary-container: #001d35;
+      --md-sys-color-surface: #f8fafd;
+      --md-sys-color-surface-container: #ffffff;
+      --md-sys-color-surface-container-high: #eef3fb;
+      --md-sys-color-on-surface: #1f1f1f;
+      --md-sys-color-on-surface-variant: #444746;
+      --md-sys-color-outline: #747775;
+      --md-sys-color-outline-variant: #c4c7c5;
+      --md-sys-color-error: #b3261e;
+      --md-sys-color-error-container: #f9dedc;
+      --md-sys-color-on-error-container: #410e0b;
+      --md-sys-color-success: #146c2e;
+      --md-sys-color-success-container: #c4eed0;
+      --md-sys-color-on-success-container: #072711;
+      --md-sys-color-warning-container: #ffefc3;
+      --md-sys-color-on-warning-container: #3b2800;
+      --shadow-1: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.05);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --md-sys-color-primary: #a8c7fa;
+        --md-sys-color-on-primary: #062e6f;
+        --md-sys-color-primary-container: #0842a0;
+        --md-sys-color-on-primary-container: #d3e3fd;
+        --md-sys-color-secondary-container: #004a77;
+        --md-sys-color-on-secondary-container: #c2e7ff;
+        --md-sys-color-surface: #111318;
+        --md-sys-color-surface-container: #1b1e25;
+        --md-sys-color-surface-container-high: #252932;
+        --md-sys-color-on-surface: #e3e3e3;
+        --md-sys-color-on-surface-variant: #c4c7c5;
+        --md-sys-color-outline: #8e918f;
+        --md-sys-color-outline-variant: #444746;
+        --md-sys-color-error: #f2b8b5;
+        --md-sys-color-error-container: #8c1d18;
+        --md-sys-color-on-error-container: #f9dedc;
+        --md-sys-color-success: #6dd58c;
+        --md-sys-color-success-container: #0f5223;
+        --md-sys-color-on-success-container: #c4eed0;
+        --md-sys-color-warning-container: #4f3800;
+        --md-sys-color-on-warning-container: #ffdf8c;
+        --shadow-1: 0 2px 8px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--md-sys-color-surface);
+      color: var(--md-sys-color-on-surface);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .header {
+      text-align: center;
+      padding: 4px 8px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header p {
+      margin: 6px 0 0;
+      font-size: 0.95rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .card {
+      background-color: var(--md-sys-color-surface-container);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-1);
+      border: 1px solid var(--md-sys-color-outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Dosya Seçim Alanı */
+    .pick-area {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+      padding: 44px 20px;
+      border-radius: var(--radius-lg);
+      background-color: var(--md-sys-color-surface-container-high);
+      border: 2px dashed var(--md-sys-color-primary);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+      user-select: none;
+    }
+
+    .pick-area:active {
+      transform: scale(0.98);
+    }
+
+    .pick-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pick-icon svg {
+      width: 36px;
+      height: 36px;
+      fill: currentColor;
+    }
+
+    .pick-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .pick-subtitle {
+      font-size: 0.92rem;
+      color: var(--md-sys-color-on-surface-variant);
+      max-width: 280px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 56px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-primary);
+      color: var(--md-sys-color-on-primary);
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 24px;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-tonal {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      transition: transform 0.12s ease;
+    }
+
+    .btn-tonal:active {
+      transform: scale(0.98);
+    }
+
+    /* Kod Gösterimi */
+    .code-box {
+      background-color: var(--md-sys-color-primary-container);
+      color: var(--md-sys-color-on-primary-container);
+      border-radius: var(--radius-lg);
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .code-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .code-digits {
+      font-size: clamp(2.75rem, 13vw, 4rem);
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      padding-left: 0.16em;
+    }
+
+    .warning-banner {
+      background-color: var(--md-sys-color-warning-container);
+      color: var(--md-sys-color-on-warning-container);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    /* Dosya Bilgisi */
+    .file-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background-color: var(--md-sys-color-surface-container-high);
+    }
+
+    .file-pill-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background-color: var(--md-sys-color-secondary-container);
+      color: var(--md-sys-color-on-secondary-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .file-pill-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: currentColor;
+    }
+
+    .file-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 0.98rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-size {
+      font-size: 0.85rem;
+      color: var(--md-sys-color-on-surface-variant);
+    }
+
+    /* Durum ve İlerleme */
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.88rem;
+      font-weight: 600;
+      background-color: var(--md-sys-color-surface-container-high);
+      color: var(--md-sys-color-on-surface);
+    }
+
+    .status-badge.success {
+      background-color: var(--md-sys-color-success-container);
+      color: var(--md-sys-color-on-success-container);
+    }
+
+    .status-badge.error {
+      background-color: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-surface-container-high);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background-color: var(--md-sys-color-primary);
+      transition: width 0.15s linear;
+    }
+
+    .progress-fill.done {
+      background-color: var(--md-sys-color-success);
+    }
+
+    .error-box {
+      background-color: var(--md-sys-color-error-container);
+      color: var(--md-sys-color-on-error-container);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      text-align: center;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header">
+      <div class="header-badge">Doğrudan Tarayıcı Aktarımı</div>
+      <h1>Dosya Gönder</h1>
+      <p>Telefonunuzdan akıllı tahtaya hızlı ve güvenli dosya gönderin</p>
+    </header>
+
+    <!-- Adım 1: Dosya Seçim Ekranı -->
+    <section id="selectView" class="card">
+      <label for="fileInput" class="pick-area" id="pickArea">
+        <div class="pick-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/>
+          </svg>
+        </div>
+        <div class="pick-title">Dosya Seç</div>
+        <div class="pick-subtitle">Belge, sunum, görsel veya video seçmek için dokunun</div>
+      </label>
+      <button type="button" id="pickButton" class="btn-primary">Dosya Seç</button>
+      <input type="file" id="fileInput" />
+    </section>
+
+    <!-- Adım 2: Kod ve Aktarım Ekranı -->
+    <section id="transferView" class="card hidden">
+      <div class="code-box">
+        <div class="code-label">Eşleştirme Kodu</div>
+        <div id="codeDisplay" class="code-digits">------</div>
+      </div>
+
+      <div class="warning-banner">
+        Bu 6 haneli kodu akıllı tahtadaki alıcı ekrana girin. Aktarım tamamlanana kadar bu sayfayı kapatmayın.
+      </div>
+
+      <div class="file-pill">
+        <div class="file-pill-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+          </svg>
+        </div>
+        <div class="file-meta">
+          <div id="fileName" class="file-name">-</div>
+          <div id="fileSize" class="file-size">-</div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <span id="statusBadge" class="status-badge">Bağlantı hazırlanıyor...</span>
+        <span id="percentText">%0</span>
+      </div>
+
+      <div class="progress-track" aria-label="Aktarım ilerlemesi">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div id="errorBox" class="error-box hidden"></div>
+
+      <button type="button" id="retryBtn" class="btn-primary hidden">Yeniden Dene</button>
+      <button type="button" id="newFileBtn" class="btn-tonal">Başka Dosya Seç</button>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CHUNK_SIZE = 64 * 1024; // 64 KB
+      const MAX_BUFFERED_AMOUNT = 1024 * 1024; // 1 MB
+      const LOW_BUFFER_THRESHOLD = 256 * 1024; // 256 KB
+      const PEER_PREFIX = "fatih-aktar-";
+
+      const selectView = document.getElementById("selectView");
+      const transferView = document.getElementById("transferView");
+      const fileInput = document.getElementById("fileInput");
+      const pickButton = document.getElementById("pickButton");
+      const codeDisplay = document.getElementById("codeDisplay");
+      const fileNameEl = document.getElementById("fileName");
+      const fileSizeEl = document.getElementById("fileSize");
+      const statusBadge = document.getElementById("statusBadge");
+      const percentText = document.getElementById("percentText");
+      const progressFill = document.getElementById("progressFill");
+      const errorBox = document.getElementById("errorBox");
+      const retryBtn = document.getElementById("retryBtn");
+      const newFileBtn = document.getElementById("newFileBtn");
+
+      let selectedFile = null;
+      let peer = null;
+      let activeConn = null;
+      let currentCode = "";
+      let isSending = false;
+      let transferFinished = false;
+
+      function formatBytes(bytes) {
+        if (bytes === 0) return "0 Bayt";
+        const units = ["Bayt", "KB", "MB", "GB"];
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+        const value = bytes / Math.pow(1024, i);
+        return (i === 0 ? value : value.toFixed(2)) + " " + units[i];
+      }
+
+      function generateCode() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      function setStatus(text, type) {
+        statusBadge.textContent = text;
+        statusBadge.className = "status-badge" + (type ? " " + type : "");
+      }
+
+      function setProgress(percent) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        progressFill.style.width = clamped + "%";
+        percentText.textContent = "%" + clamped;
+      }
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.remove("hidden");
+        retryBtn.classList.remove("hidden");
+        setStatus("Bağlantı Hatası", "error");
+      }
+
+      function clearError() {
+        errorBox.textContent = "";
+        errorBox.classList.add("hidden");
+        retryBtn.classList.add("hidden");
+      }
+
+      function cleanupPeer() {
+        isSending = false;
+        if (activeConn) {
+          try { activeConn.close(); } catch (_) {}
+          activeConn = null;
+        }
+        if (peer) {
+          try { peer.destroy(); } catch (_) {}
+          peer = null;
+        }
+      }
+
+      function startPeerSession() {
+        cleanupPeer();
+        clearError();
+        transferFinished = false;
+        progressFill.classList.remove("done");
+        setProgress(0);
+
+        if (!selectedFile) return;
+
+        currentCode = generateCode();
+        codeDisplay.textContent = currentCode;
+        setStatus("Kod oluşturuluyor...", "");
+
+        try {
+          peer = new Peer(PEER_PREFIX + currentCode, {
+            config: {
+              iceServers: [
+                { urls: "stun:stun.l.google.com:19302" },
+                { urls: "stun:stun1.l.google.com:19302" }
+              ]
+            }
+          });
+        } catch (err) {
+          showError("Bağlantı altyapısı başlatılamadı. İnternet bağlantınızı kontrol edin.");
+          return;
+        }
+
+        peer.on("open", function () {
+          setStatus("Alıcı bekleniyor...", "");
+        });
+
+        peer.on("connection", function (conn) {
+          if (activeConn && activeConn.open) {
+            conn.close();
+            return;
+          }
+          activeConn = conn;
+          clearError();
+          setStatus("Akıllı tahta bağlandı", "");
+
+          conn.on("open", function () {
+            sendFileInChunks(conn, selectedFile);
+          });
+
+          conn.on("data", function (data) {
+            if (data && typeof data === "object" && data.type === "done") {
+              transferFinished = true;
+              setProgress(100);
+              progressFill.classList.add("done");
+              setStatus("Aktarım tamamlandı", "success");
+            }
+          });
+
+          conn.on("close", function () {
+            if (!transferFinished && isSending) {
+              isSending = false;
+              showError("Akıllı tahta ile bağlantı kesildi. Tekrar deneyebilirsiniz.");
+            }
+          });
+
+          conn.on("error", function () {
+            if (!transferFinished) {
+              isSending = false;
+              showError("Aktarım sırasında bağlantı hatası oluştu.");
+            }
+          });
+        });
+
+        peer.on("error", function (err) {
+          if (err && err.type === "unavailable-id") {
+            startPeerSession();
+            return;
+          }
+          if (err && err.type === "network") {
+            showError("Ağ bağlantısı kurulamadı. İnternet erişiminizi kontrol edin.");
+            return;
+          }
+          if (err && err.type === "server-error") {
+            showError("Eşleştirme sunucusuna ulaşılamadı. Lütfen yeniden deneyin.");
+            return;
+          }
+          showError("Bağlantı kurulamadı. Lütfen yeniden deneyin.");
+        });
+
+        peer.on("disconnected", function () {
+          if (!transferFinished && peer && !peer.destroyed) {
+            try {
+              peer.reconnect();
+            } catch (_) {
+              showError("Sunucu bağlantısı koptu. Lütfen yeniden deneyin.");
+            }
+          }
+        });
+      }
+
+      function waitForBufferDrain(dataChannel) {
+        return new Promise(function (resolve) {
+          if (!dataChannel || dataChannel.bufferedAmount <= MAX_BUFFERED_AMOUNT) {
+            resolve();
+            return;
+          }
+          try {
+            dataChannel.bufferedAmountLowThreshold = LOW_BUFFER_THRESHOLD;
+          } catch (_) {}
+
+          let settled = false;
+          const finish = function () {
+            if (settled) return;
+            settled = true;
+            dataChannel.removeEventListener("bufferedamountlow", finish);
+            clearInterval(timer);
+            resolve();
+          };
+
+          dataChannel.addEventListener("bufferedamountlow", finish);
+          const timer = setInterval(function () {
+            if (!activeConn || !activeConn.open || dataChannel.bufferedAmount <= LOW_BUFFER_THRESHOLD) {
+              finish();
+            }
+          }, 50);
+        });
+      }
+
+      async function sendFileInChunks(conn, file) {
+        if (isSending) return;
+        isSending = true;
+        setStatus("Dosya gönderiliyor...", "");
+
+        try {
+          conn.send({
+            type: "meta",
+            name: file.name,
+            size: file.size,
+            mime: file.type || "application/octet-stream"
+          });
+
+          const totalBytes = file.size;
+          let offset = 0;
+          const dc = conn.dataChannel || (conn._dc ? conn._dc : null);
+
+          while (offset < totalBytes) {
+            if (!conn.open) {
+              throw new Error("Bağlantı kapandı");
+            }
+
+            if (dc && dc.bufferedAmount > MAX_BUFFERED_AMOUNT) {
+              await waitForBufferDrain(dc);
+              if (!conn.open) {
+                throw new Error("Bağlantı kapandı");
+              }
+            }
+
+            const end = Math.min(offset + CHUNK_SIZE, totalBytes);
+            const slice = file.slice(offset, end);
+            const buffer = await slice.arrayBuffer();
+
+            conn.send(buffer);
+            offset = end;
+
+            const percent = totalBytes === 0 ? 100 : (offset / totalBytes) * 100;
+            setProgress(percent);
+          }
+
+          conn.send({ type: "eof" });
+          setProgress(100);
+          setStatus("Alıcı onayı bekleniyor...", "");
+
+          setTimeout(function () {
+            if (!transferFinished && isSending) {
+              transferFinished = true;
+              progressFill.classList.add("done");
+              setStatus("Aktarım tamamlandı", "success");
+            }
+          }, 2500);
+        } catch (err) {
+          if (!transferFinished) {
+            showError("Dosya gönderimi yarıda kesildi. Lütfen yeniden deneyin.");
+          }
+        } finally {
+          isSending = false;
+        }
+      }
+
+      function handleFileSelected(file) {
+        if (!file) return;
+        selectedFile = file;
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = formatBytes(file.size);
+        selectView.classList.add("hidden");
+        transferView.classList.remove("hidden");
+        startPeerSession();
+      }
+
+      pickButton.addEventListener("click", function () {
+        fileInput.click();
+      });
+
+      fileInput.addEventListener("change", function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          handleFileSelected(file);
+        }
+      });
+
+      retryBtn.addEventListener("click", function () {
+        startPeerSession();
+      });
+
+      newFileBtn.addEventListener("click", function () {
+        cleanupPeer();
+        selectedFile = null;
+        fileInput.value = "";
+        transferView.classList.add("hidden");
+        selectView.classList.remove("hidden");
+      });
+
+      window.addEventListener("beforeunload", function () {
+        cleanupPeer();
+      });
+    })();
+  </script>
+</body>
+</html>
