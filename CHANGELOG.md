@@ -2,6 +2,12 @@
 
 Bu dosyada **Fatih Patch** projesindeki önemli değişiklikler sürümlere göre belgelenmektedir.
 
+## [1.11.0]
+
+- Sayfadan çıkma koruması varsayılan olarak kapalı.
+- Ses artırıcı, CORS izni olmayan medyaya bağlanmıyor; böylece ses kesilmiyor. Sonradan yüklenen videolara da uygulanıyor.
+- Harici kütüphanelere bütünlük kontrolü (SRI) eklendi.
+
 ## [1.10.6]
 
 1.10.x serisinin toplu özeti.

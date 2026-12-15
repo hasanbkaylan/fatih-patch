@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Fatih Patch - Akıllı Tahta Tarayıcı Paketi
 // @namespace    https://github.com/hasanbkaylan/fatih-patch
-// @version      1.10.6
+// @version      1.11.0
 // @description  Akıllı tahtalar için Material Design 3 arayüzlü kalıcı % zoom engeli, YouTube Ders Modu + Shorts Oto-Kaydırıcı + Ek Açıklama/Sinematik Kapatıcı, %500 Ses Artırıcı, Google Görseller Tam Ekran Önizleyici, animasyon kapatıcı, çerez susturucu, dokunmatik PDF açıcı, sadeleştirilmiş QR kodlu dosya paylaşımı ve sola/ortaya/sağa kaydırılabilir kontrol çubuğu.
 // @icon         data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="%231F2A37"/><g transform="translate(-25 25)"><g transform="translate(580 285) rotate(-5)"><rect x="-260" y="-77" width="540" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-270" y="-95" width="540" height="190" rx="95" fill="%23EDB183"/><circle cx="-220" cy="-30" r="9" fill="%23C98455"/><circle cx="-176" cy="-30" r="9" fill="%23C98455"/><circle cx="-198" cy="0" r="9" fill="%23C98455"/><circle cx="-220" cy="30" r="9" fill="%23C98455"/><circle cx="-176" cy="30" r="9" fill="%23C98455"/><circle cx="176" cy="-30" r="9" fill="%23C98455"/><circle cx="220" cy="-30" r="9" fill="%23C98455"/><circle cx="198" cy="0" r="9" fill="%23C98455"/><circle cx="176" cy="30" r="9" fill="%23C98455"/><circle cx="220" cy="30" r="9" fill="%23C98455"/><rect x="-27" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(535 520) rotate(4)"><rect x="-215" y="-77" width="450" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-225" y="-95" width="450" height="190" rx="95" fill="%23EDB183"/><circle cx="-175" cy="-30" r="9" fill="%23C98455"/><circle cx="-131" cy="-30" r="9" fill="%23C98455"/><circle cx="-153" cy="0" r="9" fill="%23C98455"/><circle cx="-175" cy="30" r="9" fill="%23C98455"/><circle cx="-131" cy="30" r="9" fill="%23C98455"/><circle cx="131" cy="-30" r="9" fill="%23C98455"/><circle cx="175" cy="-30" r="9" fill="%23C98455"/><circle cx="153" cy="0" r="9" fill="%23C98455"/><circle cx="131" cy="30" r="9" fill="%23C98455"/><circle cx="175" cy="30" r="9" fill="%23C98455"/><rect x="-32" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g><g transform="translate(370 500) rotate(-87)"><rect x="-340" y="-77" width="700" height="190" rx="95" fill="%23000" opacity=".22"/><rect x="-350" y="-95" width="700" height="190" rx="95" fill="%23EDB183"/><circle cx="-300" cy="-30" r="9" fill="%23C98455"/><circle cx="-256" cy="-30" r="9" fill="%23C98455"/><circle cx="-278" cy="0" r="9" fill="%23C98455"/><circle cx="-300" cy="30" r="9" fill="%23C98455"/><circle cx="-256" cy="30" r="9" fill="%23C98455"/><circle cx="256" cy="-30" r="9" fill="%23C98455"/><circle cx="300" cy="-30" r="9" fill="%23C98455"/><circle cx="278" cy="0" r="9" fill="%23C98455"/><circle cx="256" cy="30" r="9" fill="%23C98455"/><circle cx="300" cy="30" r="9" fill="%23C98455"/><rect x="-172" y="-72" width="144" height="144" rx="26" fill="%23FBE3CB"/></g></g></svg>
 // @match        *://*/*
 // @updateURL    https://raw.githubusercontent.com/hasanbkaylan/fatih-patch/main/fatih-patch.user.js
 // @downloadURL  https://raw.githubusercontent.com/hasanbkaylan/fatih-patch/main/fatih-patch.user.js
-// @require      https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js
+// @require      https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js#sha384=8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -33,7 +33,7 @@
         gImagesViewer: true,
         turboAnim: true,
         cookieMute: true,
-        exitGuard: true,
+        exitGuard: false,
         pdfViewer: true,
         pdfAutoFullscreen: true,
         waHelper: true,
@@ -394,6 +394,24 @@
     let currentBoost = 100;
     const hookedMedia = new WeakMap();
 
+    // Başka alan adından CORS izni olmadan gelen medya Web Audio'ya bağlanırsa
+    // ses tamamen kesilir ve bağlantı geri alınamaz. Yalnızca güvenli kaynakları bağla.
+    function canBoost(el) {
+        if (el.srcObject || !el.currentSrc) return false;
+        if (el.crossOrigin !== null) return true;
+        try {
+            const u = new URL(el.currentSrc, location.href);
+            return u.protocol === 'blob:' || u.protocol === 'data:' || u.origin === location.origin;
+        } catch (err) {
+            return false;
+        }
+    }
+
+    // Sonradan yüklenen veya kaynağı değişen medyaya da uygula
+    document.addEventListener('loadedmetadata', function () {
+        if (currentBoost > 100) applyAudioBoost(currentBoost);
+    }, true);
+
     function applyAudioBoost(percent) {
         currentBoost = percent;
         const gainVal = Math.max(1, Math.min(5, percent / 100));
@@ -412,7 +430,7 @@
             if (!audioCtx) return;
             try {
                 let gainNode = hookedMedia.get(el);
-                if (!gainNode && percent > 100) {
+                if (!gainNode && percent > 100 && canBoost(el)) {
                     const source = audioCtx.createMediaElementSource(el);
                     gainNode = audioCtx.createGain();
                     source.connect(gainNode);
@@ -1629,6 +1647,8 @@
         const base = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
         const script = document.createElement('script');
         script.src = base + 'pdf.min.js';
+        script.integrity = 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';
+        script.crossOrigin = 'anonymous';
         script.onload = function () {
             const lib = get();
             if (lib) lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
