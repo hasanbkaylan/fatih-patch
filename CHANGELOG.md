@@ -2,6 +2,15 @@
 
 Bu dosyada **Fatih Patch** projesindeki önemli değişiklikler sürümlere göre belgelenmektedir.
 
+## [1.10.6]
+
+1.10.x serisinin toplu özeti.
+
+- SpeedyShare yerine `al.html` ve `aktar.html` ile çok kanallı dosya aktarımı eklendi; gelen PDF'ler otomatik açılıyor.
+- Alt çubuğa **Dosya Al** düğmesi eklendi.
+- PDF görüntüleyiciye **Vurgula** ve otomatik tam ekran ayarı eklendi.
+- PDF sayfaları artık yalnızca ekrana yakın yaklaşık 15 sayfalık pencerede hazırlanıyor.
+
 ## [1.9.0] - 2026-12-13
 
 - PDF Rafı ayrı sayfaya (`raf.html`) taşındı; raf ve görüntüleyici arayüzü yenilendi.
