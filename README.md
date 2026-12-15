@@ -26,10 +26,17 @@
 - **Kaydırılabilir Alt Kontrol Çubuğu ve %500 Ses Artırıcı:** Sola, ortaya ve sağa yumuşak geçişle taşınabilen çubuk üzerinden sesi **%500'e kadar** yükseltin ve tek dokunuşla tam ekrana geçin.
 - **YouTube Ders Modu ve Temiz Oynatıcı:** Ana sayfa önerileri, yan video listesi ve yorumları gizler; **Shorts sekmesini korur** ve Shorts videolarında isteğe bağlı **Oto Kaydır** sunar. Oynatıcıda *Ek açıklamalar* ve *Sinematik ışıklandırma* ayarlarını otomatik kapatır, reklamları hızlandırır.
 - **Google Görseller Tam Genişlik Önizleyici:** Yan paneli açmadan ve başka siteye yönlendirmeden yüksek kaliteli tam ekran önizleme açar. **İki parmakla kıstırma (pinch-to-zoom)**, çift dokunma ve sürükleme destekler; yalnızca **Ziyaret Et** butonuna basıldığında kaynak siteye gider.
-- **QR Kodlu Dosya Paylaşımı:** WhatsApp Web açmaya gerek kalmadan telefon kamerasıyla QR kod okutup 6 haneli kod ile PDF/dosyaları tahtaya aktarmanızı sağlar; SpeedyShare ekranını sadeleştirir.
-- **Dokunmatik PDF Açıcı:** Tarayıcıdaki PDF bağlantılarını kaydırmaya ve yakınlaştırmaya uygun özel Material Design 3 görüntüleyicide açar.
+- **PDF Rafı:** Bilgisayardan eklediğiniz PDF'leri tarayıcıda saklar, bağlantıdan açtığınız son 20 PDF'i listeler. Rafta arama yapılabilir ve kaldığınız sayfa hatırlanır.
+- **Dokunmatik PDF Açıcı:** PDF bağlantılarını ve dosyalarını özel görüntüleyicide açar. İki parmakla yakınlaştırma, sayfaya atlama, sığdırma ve isteğe bağlı otomatik tam ekran sunar.
+- **Ders Anlatım Araçları:** Kalem, fosforlu kalem, silgi, geri alma, 5 renk ve 3 kalınlık. **Akıllı Şekil** çizgi, daire, elips, dikdörtgen ve üçgeni düzeltir. **Vurgula** seçtiğiniz alan dışını beyaza boyar. Çizimler kaydedilmez.
+- **Telefondan Dosya Alma:** **Dosya Al** düğmesi QR kodlu ve 6 haneli kodlu alıcı sayfasını açar. Ağ bir kanalı engellerse başka kanala geçilir (10 kanal). Gelen PDF doğrudan açılır ve rafa eklenir.
 - **Kalıcı % Zoom Engeli:** İki parmakla geçici yakınlaştırmayı korurken dokunmatik kaynaklı kalıcı tarayıcı `%` yakınlaştırmasını engeller.
 - **Ek Korumalar:** Eski tahtalar için animasyon kapatıcı, çerez onay kutusu susturucu ve yanlışlıkla sekme kapatmayı önleyen sayfa koruma kalkanı içerir.
+
+## Gizlilik
+
+- Raftaki dosyalar ve ayarlar tahtadaki tarayıcıda saklanır. Ortak kullanılan bir tahtada raftaki belgeleri başkaları da görebilir.
+- Dosya aktarımı herkese açık üçüncü taraf sunucuları (PeerJS, ntfy.sh, MQTT, Nostr röleleri, tmpfiles.org) kullanır. Bazı kanallarda dosyanın kendisi bu sunuculardan geçer. **Kişisel veya gizli dosya göndermeyin.**
 
 ## Kurulum
 
@@ -50,6 +57,8 @@ Eski donanımlı tahtalarda en yüksek akıcılık için kurulum ekranındaki te
 ## Kullanım İpuçları
 
 - **Gizli Ayarlar Menüsü:** Öğrencilerin ayarları kurcalamaması için ayarlar menüsü tek dokunuşla açılmaz. Açmak için alttaki kontrol çubuğundaki **Ayarlar (dişli çark)** simgesine art arda **7 kez** dokunun.
+- **Dosya Alma:** **Dosya Al** düğmesine basın, ekrandaki QR kodu telefonla okutun ve dosyayı seçin. Aktarım başlamazsa **Kanalı Değiştir** düğmesini kullanın. Yedek bulut kanallarının bazılarında dosya boyutu 15 MB ile sınırlıdır.
+- **PDF Ekleme:** Alt çubuktan **PDF Rafı**'nı açıp **PDF Ekle** kartına dokunun.
 - **Çubuğu Taşıma:** Alt kontrol çubuğunun solundaki ve sağındaki ok butonlarına basarak çubuğu tahtanın **soluna**, **ortasına** veya **sağına** kaydırabilirsiniz.
 
 ## Depo Yapısı
@@ -62,13 +71,16 @@ fatih-patch/
 ├── .gitignore              # Git yoksayma kuralları
 ├── .prettierrc             # Prettier kod biçimlendirme ayarları
 ├── CHANGELOG.md            # Sürüm değişiklik günlüğü
+├── aktar.html              # Telefondan dosya gönderme sayfası
+├── al.html                 # Tahtada dosya alma sayfası
 ├── LICENSE                 # GPL-3.0 açık kaynak lisansı
 ├── README.md               # Proje dokümantasyonu
 ├── eslint.config.mjs       # ESLint kod denetim yapılandırması
 ├── fatih-patch.user.js     # Ana Violentmonkey / Tampermonkey kullanıcı betiği
 ├── index.html              # GitHub Pages kurulum ve indirme sayfası
 ├── logo.svg                # Fatih Patch vektörel logosu
-└── package.json            # Geliştirici araçları (ESLint / Prettier)
+├── package.json            # Geliştirici araçları (ESLint / Prettier)
+└── raf.html                # PDF Rafı sayfası
 ```
 
 ## Lisans
